@@ -1,6 +1,6 @@
 """Single source for the controller: every part, its JLCPCB number and its nets.
 
-make_schematic.py and make_board.py both read this file, so the schematic and
+make_schematic.py and board_place.py both read this file, so the schematic and
 the board cannot drift apart.
 """
 G = "GND"

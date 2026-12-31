@@ -4,7 +4,7 @@ One box with one mains plug that runs everything. It holds the 12 V supply, the 
 
 ![Bare board, top side](board-top.png)
 
-Files: [schematic](schematic.pdf) · [KiCad 9 project](kicad) · [JLCPCB order files](jlcpcb) · [firmware](firmware/grow-controller.yaml)
+Files: [schematic, 12 pages, start at page 1](schematic.pdf) · [KiCad 9 project](kicad) · [JLCPCB order files](jlcpcb) · [firmware](firmware/grow-controller.yaml)
 
 The board is 156 × 126 mm. The top strip carries 230 V. The rest is 12 V or less.
 
@@ -206,4 +206,4 @@ The screen shows the time, temperatures and state. − and + add or remove one l
 - The firmware compiles with ESPHome 2026.12.3, both as supplied and with every sensor file enabled. It fills about 31% of its space.
 - **Not checked:** anything on real hardware, heat inside the box, radio range, electrical noise and insulation strength. It has no CE assessment. It is a one-off for your own use.
 
-To change the design, edit `src/parts.py` and `src/layout.py`, then run `build.sh`.
+To change the design, edit `src/parts.py` and `src/layout.py`, then run `build.sh`. The schematic pages are laid out in `src/make_schematic.py`, which stops if a wire does not match `parts.py`.
