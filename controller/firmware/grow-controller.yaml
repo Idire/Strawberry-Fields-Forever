@@ -1,9 +1,9 @@
 # Starter firmware: lights and pump, with safety stops. ESPHome 2026.12 or later.
 # Flash over USB-C the first time, then over Wi-Fi. Validated, not yet run on a board.
 substitutions:
-  # "false": 12 V pump wired to PUMP, with variable speed.
-  # "true": PUMP drives a relay coil that switches a 230 V pump. On/off only, so the relay never chatters.
-  pump_on_relay: "false"
+  # "true": PUMP drives a relay coil that switches the 230 V pump. On/off only, so the relay never chatters.
+  # "false": 12 V pump wired straight to PUMP, with variable speed.
+  pump_on_relay: "true"
 
 esphome:
   name: grow-controller
