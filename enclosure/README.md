@@ -6,20 +6,29 @@ A chamber of 3 mm aluminium sandwich panel on one shelf of an IKEA BROR (85 × 4
 |---|---|
 | ![Closed](closed.png) | ![Open](open.png) |
 
+> **Estimated sizes: do not cut yet.** Every drawing carries this mark until the values below are measured and `CONFIRMED = True` is set in `src/panels.py`.
+
 ## Measure before ordering
 
-| What | Assumed | Why it matters |
-|---|---|---|
-| Clear height between the chamber shelf and the one above | about 750 mm | The box is 735 mm high. |
-| Hook heads and side beams inside the posts | clear by 6 mm | The box passes close to the posts, and the chute hole must miss the side beam and folding crossbars under the shelf. |
-| Visible width of a front post | 40 mm, at most 48 | The 744 mm door sits between the posts. |
-| Flat shelf top | 840 × 390 mm | The box footprint is 832 × 384. |
-| Clear height above the tank shelf | about 550 mm | Sets the chute length. |
-| Lamp holder base diameter and height | at most 88 mm and 60 mm | Rows are 90 mm apart. A 107 mm bulb then clears the window by 10 mm. |
-| Lamp holder marking | rated 250 V, at least 10 W LED load | The listing shows an E27 thread but no rating. |
-| Tank outside size | 400 × 300 × 320 mm | Sets the tank lid. |
+Type these into the block at the top of `src/panels.py`, then rerun the two scripts under Checks. Every part, drawing and nested sheet follows. If a size cannot work, the script stops and says why.
 
-IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. Its assembly drawings show angle posts with fixed hooks. Scaled from IKEA's product photo, the hooks are about 200 mm apart. That gives 750 mm clear with the shelves 800 apart, and 550 mm with them 600 apart. Both are estimates. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
+| Name | Estimate | What to measure | Basis | It changes |
+|---|---:|---|---|---|
+| `HOOK` | 200 | Hook spacing up the BROR post | IKEA product photo | Box height, chute length |
+| `POST` | 40 | Width of a front post, seen from the front | IKEA lists 4 cm depth | Door, fascia, front frame, lamp tray |
+| `SOCKET_D` | 80 | Lamp holder base diameter, 88 at most | Listing photo, against the E27 thread | Lamp spacing check |
+| `SOCKET_H` | 50 | Lamp holder height | Typical size | Lamp compartment height |
+| `SCREW_PITCH` | 54 | Between the holder's two screw holes | Listing photo | Lamp tray slots, which allow ±8 |
+| `BULB_L` | 107 | LED bulb length | 8 W A60 datasheet | Lamp compartment height |
+| `TANK_W`, `TANK_D`, `TANK_H` | 400, 300, 320 | Outside of the tank | Common 30 L Euro box | Tank lid, chute length |
+
+Also check by eye:
+
+- The shelf top is flat, 840 × 390 mm, and the shelf edge is 50 mm deep.
+- Hook heads leave 6 mm beside the box, and the chute hole misses the side beam and folding crossbars under the shelf.
+- The lamp holders are marked for at least 250 V. The listing shows no rating.
+
+IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. Its assembly drawings show angle posts with fixed hooks. Scaled from IKEA's product photo, the hooks are about 200 mm apart. That gives 750 mm clear with the shelves 800 apart, and 550 mm with them 600 apart. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
 
 ## Layout
 
@@ -42,7 +51,7 @@ IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 
 
 ## Lamps
 
-The holders are white surface-mount E27, 20 pieces, screwed to the underside of the lamp tray with the bulbs pointing down.
+The holders are white surface-mount E27, 20 pieces, screwed to the underside of the lamp tray with the bulbs pointing down. Bulbs are 230 V.
 
 Four groups of five, spread so that each group covers the whole bed. Group = (2 × column + row) mod 4 + 1, counting columns from the left and rows from the front, both from 0. Limit: 10 W per bulb, 50 W per group.
 
@@ -87,7 +96,7 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 - Layers: `CUT` outline, `HOLES`, `V_GROOVE_90` groove centre lines, `TEXT` not cut. All parts are drawn from the groove face, which becomes the inside.
 - V-groove: 90° cutter with a flat tip of about 2 mm, leaving the outer skin plus about 0.3 mm of core. All folds are 90°.
 - Fold lines sit at the outside size. **Fold a 100 mm test strip first** and compare its outside size with the drawing, because the exact allowance depends on the cutter and panel.
-- The lamp tray has one 12 mm cable hole per holder. Mark and drill the two screw holes through each holder, or set `SCREW_PITCH` in `panels.py` and regenerate.
+- The lamp tray has a 12 mm cable hole and two screw slots per holder. Positions elsewhere in these notes are for the estimated sizes.
 - Rivet holes (4.2 mm) are in one part of each pair. Drill through into the other at assembly, then seal.
 - Shelf: use `dxf/shelf-drilling-template.dxf`. Drill two 44 mm holes 42 mm apart, saw out the points between them, and drill one 25 mm hole. Paint and edge-trim the cuts.
 
@@ -114,5 +123,7 @@ The planter STEP is an input. The last number lifts it so its saddles stand on t
 - **v5** (`v5/Strawberry-v5.step`, commit 09d654a): no collisions, every pair checked, all solids closed.
 - **v4** does not fit: its Saddle 1 hits the chute flange.
 - Each panel's solid volume matches its flat pattern.
+
+Two other sets of sizes were also modelled with v5, with no collisions: hooks 195, posts 48, holders 86 × 60 and a 220 mm tall tank; and hooks 205, posts 35, holders 70 × 40 and a 330 mm deep tank.
 
 Fold strength, sealing, airflow, light level and temperatures have not been tested.

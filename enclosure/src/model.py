@@ -34,9 +34,10 @@ with sc.headless() as d:
     oval('Drain chute', 54, 3, 2.4, col='#D67B54'); zc = -TANK_BAY+TANK_H+8  # ends above the tank rim, so the tank slides out
     oval('Drain chute', 42.8, zc, 4-zc, op='join'); oval('Drain chute', 38, zc-1, 8-zc, op='cut')
     # tank, simplified
-    bx('Tank 30 L', [4, 45, -TANK_BAY], [404, 345, TANK_H-TANK_BAY], col=TANK); bx('Tank 30 L', [8, 49, 4-TANK_BAY], [400, 341, TANK_H-TANK_BAY+1], op='cut')
-    cy('Pump', [300, 200, 4-TANK_BAY], 50, 45, col='#679787')
-    cy('Supply hose', [HOSE[0], HOSE[1], -450], 16, 630, col='#679787')
+    y0, y1 = TANK_Y-TANK_D/2, TANK_Y+TANK_D/2
+    bx('Tank', [TANK_X, y0, -TANK_BAY], [TANK_X+TANK_W, y1, TANK_H-TANK_BAY], col=TANK); bx('Tank', [TANK_X+4, y0+4, 4-TANK_BAY], [TANK_X+TANK_W-4, y1-4, TANK_H-TANK_BAY+1], op='cut')
+    cy('Pump', [TANK_X+TANK_W-120, TANK_Y, 4-TANK_BAY], 50, 45, col='#679787')
+    cy('Supply hose', [HOSE[0], HOSE[1], 60-TANK_BAY], 16, 120+TANK_BAY, col='#679787')
     bx('Humidifier envelope', [600, 95, -TANK_BAY], [800, 295, 300-TANK_BAY], col='#B9C7C5')
     bx('Controller envelope', [610, 60, BAY], [810, 210, BAY+70], col='#679787')
     # BROR, simplified and assumed: 40 x 40 x 2 angle posts, 50 deep shelves
@@ -44,14 +45,14 @@ with sc.headless() as d:
         for j, (py, sy) in enumerate(((-5, 1), (395, -1))):
             n = f'Post {i*2+j+1}'
             lo = lambda a, b, s: [min(a, a+s*b), max(a, a+s*b)]
-            X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -660], [X[1], Y[1], 1240], col=STEEL)
-            X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -660], [X[1], Y[1], 1240], op='join')
+            X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -TANK_BAY-60], [X[1], Y[1], 1840-TANK_BAY], col=STEEL)
+            X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -TANK_BAY-60], [X[1], Y[1], 1840-TANK_BAY], op='join')
     for n, z in (('Shelf tank', -TANK_BAY), ('Shelf chamber', 0), ('Shelf above', BAY)):
         bx(n, [0, 0, z-50], [840, 390, z], col='#4A4A4A'); bx(n, [1.5, 1.5, z-51], [838.5, 388.5, z-1.5], op='cut')
     bx('Shelf chamber', [x-22, y-c/2, -5], [x+22, y+c/2, 5], op='cut')
     for e in (-1, 1): cy('Shelf chamber', [x, y+e*c/2, -5], 44, 10, op='cut')
     cy('Shelf chamber', [*HOSE, -5], 25, 10, op='cut')
-    # lamps: 60 mm bulb below the largest holder that fits
+    # lamps: 60 mm bulb below its holder
     for (a, xx), (b, yy) in itertools.product(enumerate(LAMPS_X), enumerate(LAMPS_Y)):
         g = GROUP(a, b); n = f'Lamp {a+1}{b+1} group {g}'
         cy(n, [xx, yy, Z_TRAY-SOCKET_H-BULB_OUT], 60, BULB_OUT+SOCKET_H, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])

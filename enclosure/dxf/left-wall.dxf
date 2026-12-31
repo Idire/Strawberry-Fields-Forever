@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461406.674189815
+2461406.6757638888
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461406.674189815
+2461406.6757638888
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-AA
+AC
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{6BD803FB-79DF-42B8-9053-8678AF987F08}
+{74A73A28-35C1-4037-ACBA-4EEB19C6CE2C}
   9
 $VERSIONGUID
   2
-{F194A326-1357-472D-A839-9C00FFCC922B}
+{9ECDACBA-9694-43B2-8D15-3ED0C34C4562}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -3181,7 +3181,7 @@ ACAD
   0
 APPID
   5
-A7
+A9
 330
 3
 100
@@ -3195,7 +3195,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-A8
+AA
 330
 3
 100
@@ -5305,9 +5305,39 @@ SECTION
   2
 ENTITIES
   0
-LWPOLYLINE
+TEXT
   5
 8E
+330
+17
+100
+AcDbEntity
+  8
+TEXT
+100
+AcDbText
+ 10
+0.0
+ 20
+-120.0
+ 30
+0.0
+ 40
+20.0
+  1
+ESTIMATED SIZES - DO NOT CUT
+ 11
+0.0
+ 21
+-120.0
+ 31
+0.0
+100
+AcDbText
+  0
+LWPOLYLINE
+  5
+8F
 330
 17
 100
@@ -5339,7 +5369,7 @@ AcDbPolyline
   0
 LINE
   5
-8F
+90
 330
 17
 100
@@ -5363,7 +5393,7 @@ AcDbLine
   0
 LINE
   5
-90
+91
 330
 17
 100
@@ -5387,7 +5417,7 @@ AcDbLine
   0
 CIRCLE
   5
-91
+92
 330
 17
 100
@@ -5399,31 +5429,11 @@ AcDbCircle
  10
 188.5
  20
-609.0
+610.0
  30
 0.0
  40
 57.0
-  0
-CIRCLE
-  5
-92
-330
-17
-100
-AcDbEntity
-  8
-HOLES
-100
-AcDbCircle
- 10
-136.0
- 20
-556.5
- 30
-0.0
- 40
-2.15
   0
 CIRCLE
   5
@@ -5439,7 +5449,7 @@ AcDbCircle
  10
 136.0
  20
-661.5
+557.5
  30
 0.0
  40
@@ -5457,9 +5467,9 @@ HOLES
 100
 AcDbCircle
  10
-241.0
+136.0
  20
-556.5
+662.5
  30
 0.0
  40
@@ -5479,7 +5489,7 @@ AcDbCircle
  10
 241.0
  20
-661.5
+557.5
  30
 0.0
  40
@@ -5488,6 +5498,26 @@ AcDbCircle
 CIRCLE
   5
 96
+330
+17
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbCircle
+ 10
+241.0
+ 20
+662.5
+ 30
+0.0
+ 40
+2.15
+  0
+CIRCLE
+  5
+97
 330
 17
 100
@@ -5507,26 +5537,6 @@ AcDbCircle
   0
 CIRCLE
   5
-97
-330
-17
-100
-AcDbEntity
-  8
-HOLES
-100
-AcDbCircle
- 10
-103.5
- 20
-187.0
- 30
-0.0
- 40
-2.15
-  0
-CIRCLE
-  5
 98
 330
 17
@@ -5539,7 +5549,7 @@ AcDbCircle
  10
 103.5
  20
-357.0
+187.0
  30
 0.0
  40
@@ -5557,9 +5567,9 @@ HOLES
 100
 AcDbCircle
  10
-273.5
+103.5
  20
-187.0
+357.0
  30
 0.0
  40
@@ -5579,7 +5589,7 @@ AcDbCircle
  10
 273.5
  20
-357.0
+187.0
  30
 0.0
  40
@@ -5588,6 +5598,26 @@ AcDbCircle
 CIRCLE
   5
 9B
+330
+17
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbCircle
+ 10
+273.5
+ 20
+357.0
+ 30
+0.0
+ 40
+2.15
+  0
+CIRCLE
+  5
+9C
 330
 17
 100
@@ -5607,26 +5637,6 @@ AcDbCircle
   0
 CIRCLE
   5
-9C
-330
-17
-100
-AcDbEntity
-  8
-HOLES
-100
-AcDbCircle
- 10
-172.5
- 20
-425.0
- 30
-0.0
- 40
-1.6
-  0
-CIRCLE
-  5
 9D
 330
 17
@@ -5639,7 +5649,7 @@ AcDbCircle
  10
 172.5
  20
-457.0
+425.0
  30
 0.0
  40
@@ -5657,9 +5667,9 @@ HOLES
 100
 AcDbCircle
  10
-204.5
+172.5
  20
-425.0
+457.0
  30
 0.0
  40
@@ -5679,7 +5689,7 @@ AcDbCircle
  10
 204.5
  20
-457.0
+425.0
  30
 0.0
  40
@@ -5688,6 +5698,26 @@ AcDbCircle
 CIRCLE
   5
 A0
+330
+17
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbCircle
+ 10
+204.5
+ 20
+457.0
+ 30
+0.0
+ 40
+1.6
+  0
+CIRCLE
+  5
+A1
 330
 17
 100
@@ -5707,7 +5737,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A1
+A2
 330
 17
 100
@@ -5727,7 +5757,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A2
+A3
 330
 17
 100
@@ -5747,7 +5777,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A3
+A4
 330
 17
 100
@@ -5767,7 +5797,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A4
+A5
 330
 17
 100
@@ -5787,7 +5817,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A5
+A6
 330
 17
 100
@@ -5807,7 +5837,7 @@ AcDbCircle
   0
 TEXT
   5
-A6
+A7
 330
 17
 100
@@ -5830,6 +5860,36 @@ Left wall
 30.0
  21
 45.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+A8
+330
+17
+100
+AcDbEntity
+  8
+TEXT
+100
+AcDbText
+ 10
+30.0
+ 20
+32.0
+ 30
+0.0
+ 40
+7.0
+  1
+ESTIMATED SIZES - DO NOT CUT
+ 11
+30.0
+ 21
+32.0
  31
 0.0
 100
@@ -6925,7 +6985,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-A9
+AB
   0
 DICTIONARYVAR
   5
@@ -6937,7 +6997,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T16:10:50.615868+00:00
+1.4.5 @ 2026-12-31T16:13:06.535337+00:00
   0
 VISUALSTYLE
   5
@@ -7641,7 +7701,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-A9
+AB
 330
 2D
 100
@@ -7649,7 +7709,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T16:10:50.620711+00:00
+1.4.5 @ 2026-12-31T16:13:06.545584+00:00
   0
 ENDSEC
   0
