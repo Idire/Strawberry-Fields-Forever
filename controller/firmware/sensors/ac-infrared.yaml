@@ -2,6 +2,7 @@
 # 1. Unplug the unit from the mains, open it and power it from USB.
 # 2. Point the remote at the small black receiver (IR RX), press "on, cool, 18 degrees", and copy the "raw" code from the log below.
 # 3. Do the same for "off". If the log shows a coolix or midea code, ESPHome's coolix or midea_ir climate is better.
+# It cools to 18 degrees while the lamps are off. While they are on, their heat is wanted, so it only starts above 32.
 # The compressor rests at least 5 minutes between starts. The unit cannot see whether the air conditioner obeyed.
 climate:
   - platform: thermostat
@@ -13,9 +14,21 @@ climate:
     min_idle_time: 60s
     cool_deadband: 1.0
     cool_overrun: 0.5
-    default_preset: day
-    preset: [{name: day, default_target_temperature_high: 23}]
+    visual: {min_temperature: 10, max_temperature: 40}
+    on_boot_restore_from: default_preset
+    default_preset: night
+    preset: [{name: night, mode: cool, default_target_temperature_high: 18}, {name: day, mode: cool, default_target_temperature_high: 32}]
     cool_action:
       - remote_transmitter.transmit_raw: {carrier_frequency: 38kHz, code: [9000, -4500, 560, -560, 560]}   # replace: on
     idle_action:
       - remote_transmitter.transmit_raw: {carrier_frequency: 38kHz, code: [9000, -4500, 560, -1690, 560]}  # replace: off
+globals:
+  - {id: ac_day, type: int, restore_value: false, initial_value: "-1"}
+interval:
+  - interval: 30s              # changes the target only when the lamps go on or off, so you can still adjust it by hand
+    then:
+      - if:
+          condition: {lambda: "return id(ac_day) != (id(groups_on) > 0 ? 1 : 0);"}
+          then:
+            - lambda: "id(ac_day) = id(groups_on) > 0 ? 1 : 0;"
+            - climate.control: {id: ac, custom_preset: !lambda "return std::string(id(ac_day) ? \"day\" : \"night\");"}

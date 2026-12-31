@@ -53,6 +53,7 @@ time:
 
 globals:
   - {id: groups_on, type: int, restore_value: true, initial_value: "0"}
+  - {id: heat_trim, type: int, restore_value: false, initial_value: "0"}      # air-sht30.yaml sets this to 1 when the chamber is hot
   - {id: readings, type: std::string, restore_value: false, initial_value: '""'}   # sensor files add their text here
   - {id: last_wanted, type: int, restore_value: false, initial_value: "-1"}
 
@@ -171,20 +172,20 @@ number:
     restore_value: true
   - platform: template
     id: lamp_limit
-    name: Lamp compartment limit
+    name: Air limit at the lamps
     min_value: 35
     max_value: 70
     step: 1
-    initial_value: 50
+    initial_value: 45
     unit_of_measurement: "°C"
     optimistic: true
     restore_value: true
 
 sensor:
-  # The probe in the lamp compartment. With one probe this finds it by itself. With two, add its "address:" (the log lists them).
+  # The probe at the top of the chamber, beside the lamps. With one probe this finds it by itself. With two, add its "address:" (the log lists them).
   - platform: dallas_temp
     id: lamp_temp
-    name: Lamp compartment
+    name: Air at the lamps
     update_interval: 15s
     on_value:
       - if:
@@ -230,14 +231,14 @@ script:
     then:
       - lambda: "if (id(groups_on) > 0) id(lamp1).turn_on(); else id(lamp1).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 1) id(lamp4).turn_on(); else id(lamp4).turn_off();"
+      - lambda: "if (id(groups_on) - id(heat_trim) > 1) id(lamp4).turn_on(); else id(lamp4).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 2) id(lamp2).turn_on(); else id(lamp2).turn_off();"
+      - lambda: "if (id(groups_on) - id(heat_trim) > 2) id(lamp2).turn_on(); else id(lamp2).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 3) id(lamp3).turn_on(); else id(lamp3).turn_off();"
+      - lambda: "if (id(groups_on) - id(heat_trim) > 3) id(lamp3).turn_on(); else id(lamp3).turn_off();"
       - lambda: |-
           float f = id(groups_on) > 0 ? 1.0f : 0.0f;
-          id(fan_lamp_pwm).set_level(f);
+          id(fan_lamp_pwm).set_level(f);   // spare output, follows the lights
           id(fan_air_pwm).set_level(f);
   - id: follow_schedule
     then:
@@ -291,7 +292,7 @@ interval:
           text: !lambda |-
             char b[24]; if (id(cutout).state) return std::string("Cutout open");
             if (!id(groups_on)) return std::string("Lights off");
-            snprintf(b, sizeof b, "%d of 4 on", id(groups_on)); return std::string(b);
+            snprintf(b, sizeof b, "%d of 4 on", std::max(1, id(groups_on) - id(heat_trim))); return std::string(b);
       - lvgl.label.update:
           id: t_pump
           text: !lambda |-

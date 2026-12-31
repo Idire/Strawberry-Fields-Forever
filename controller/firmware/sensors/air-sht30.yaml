@@ -1,17 +1,26 @@
 # Air humidity and temperature: SHT30 or SHT31 probe with a mesh cap, on the I2C plug (3V3, G, SDA, SCL).
 # It also runs the humidifier socket: on below the target, off 4 points above it, and off if the sensor fails.
+# The humidifier stays off while the lamps are off, when damp air is most likely to condense on the lamp sockets.
+# Above "Day air limit" (30 degrees) one lamp group turns off until the air is 2 degrees cooler. The last group always stays on.
 number:
   - {platform: template, id: humidity_target, name: Humidity target, min_value: 40, max_value: 85, step: 1, initial_value: 65, unit_of_measurement: "%", optimistic: true, restore_value: true}
+  - {platform: template, id: air_limit, name: Day air limit, min_value: 25, max_value: 40, step: 1, initial_value: 30, unit_of_measurement: "°C", optimistic: true, restore_value: true}
 sensor:
   - platform: sht3xd
     address: 0x44
     update_interval: 30s
-    temperature: {id: air_temp, name: Air temperature}
+    temperature:
+      id: air_temp
+      name: Air temperature
+      on_value:
+        - lambda: |-
+            int trim = x > id(air_limit).state ? 1 : (x < id(air_limit).state - 2 || std::isnan(x)) ? 0 : id(heat_trim);
+            if (trim != id(heat_trim)) { id(heat_trim) = trim; id(apply_lights).execute(); }
     humidity:
       id: air_humidity
       name: Air humidity
       on_value:
         - lambda: |-
             char b[40]; snprintf(b, sizeof b, "%.1f°C %.0f%%", id(air_temp).state, x); id(readings) = b;
-            if (std::isnan(x) || x > id(humidity_target).state + 4) id(humidifier).turn_off();
+            if (id(groups_on) == 0 || std::isnan(x) || x > id(humidity_target).state + 4) id(humidifier).turn_off();
             else if (x < id(humidity_target).state) id(humidifier).turn_on();
