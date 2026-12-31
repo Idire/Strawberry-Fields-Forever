@@ -35,7 +35,8 @@ SHELF_T = 52           # shelf edge depth, 51.6 in IKEA's model
 TOP = BAY-SHELF_T-13   # 13 spare
 Z_TRAY = TOP-46        # underside of the lamp tray
 BULB_OUT = BULB_L-25   # about 25 of the bulb sits inside the holder
-Z_WIN = Z_TRAY-max(SOCKET_H+BULB_OUT+20, 140)-3  # underside of the clear window
+BULB_TIP = Z_TRAY-SOCKET_H-BULB_OUT
+Z_RAIL = BULB_TIP-23  # top of the front rail is 3 above this: door below it, fascia above
 DOOR_W = 850-2*POST-26
 DOOR_X = 420-DOOR_W/2
 FOLD = DOOR_X+7        # front frame fold, gives the door 14.5 overlap
@@ -102,7 +103,7 @@ def build():
     P = []
     add = lambda *a, **k: P.append(Panel(*a, **k))
     r = 4.2
-    ZF = (Z_WIN+3+Z_TRAY)/2  # lamp fan centre
+    ZF = (Z_RAIL+3+Z_TRAY)/2  # mixing fan and exhaust, level with the bulbs
     cx, cy, cs = CHUTE
     # 1 pan and cap: outermost, so wall condensate runs into the pan
     add('Floor tray', (4, 3, 0), 'x', 'y', 'z', 832, 384,
@@ -116,31 +117,28 @@ def build():
     def side(nm, left):
         def h(y, z, d):
             return ((y-6.5) if left else (383.5-y), z-3, d)
-        ho = [h(195, ZF, 114)]+[h(195+a, ZF+b, 4.3) for a in (-52.5, 52.5) for b in (-52.5, 52.5)]
-        zc = 275 if left else Z_WIN-115
+        ho = []
+        zc = 275 if left else Z_RAIL-115
         ho += [h(195, zc, 152)]+[h(195+a, zc+b, 4.3) for a in (-85, 85) for b in (-85, 85)]
         if left:
-            ho += [h(195, Z_WIN-90, 38)]+[h(195+a, Z_WIN-90+b, 3.2) for a in (-16, 16) for b in (-16, 16)]
+            ho += [h(195, ZF, 38)]+[h(195+a, ZF+b, 3.2) for a in (-16, 16) for b in (-16, 16)]
         else:
             ho += [h(95, 260, 50), h(290, 260, 38)]
-        ho += [h(y, Z_WIN-12, r) for y in (60, 195, 330)]+[h(y, TOP-35, r) for y in (40, 175, 310)]
+            ho += [h(195+a, ZF+b, 4.3) for a in (-52.5, 52.5) for b in (-52.5, 52.5)]  # 120 mm mixing fan, inside
+        ho += [h(y, TOP-35, r) for y in (40, 175, 310)]
         fr, bk = ('u0', 'u1') if left else ('u1', 'u0')
         o = (7.5, 6.5, 3) if left else (832.5, 383.5, 3)
         add(nm, o, 'y' if left else '-y', 'z', 'x' if left else '-x', 377, TOP-6,
             [(fr, FOLD, 0, TOP-6), (bk, 25, 0, TOP-6)], holes=ho, note='Wide fold is the front frame.')
     side('Left wall', True)
     side('Right wall', False)
-    hb = [(829-x, z-3, r) for x in (20, 820) for z in (40, 205, 370, Z_WIN+1, TOP-31)]
-    hb += [(829-x, Z_WIN-18, r) for x in (120, 270, 420, 570, 720)]
-    hb += [(829-45, TOP-94, 20), (829-795, TOP-94, 20), (829-795, Z_WIN-48, 20)]
+    hb = [(829-x, z-3, r) for x in (20, 820) for z in (40, 205, 370, Z_RAIL+1, TOP-31)]
+    hb += [(829-45, TOP-94, 20), (829-795, TOP-94, 20), (829-795, Z_RAIL-48, 20)]
     add('Back wall', (829, 377.5, 3), '-x', 'z', 'y', 818, TOP-6, holes=hb, note='Flat. Rivets to the wall rear folds.')
-    # 3 window supports. Face = vertical leg
-    for nm, o, u in (('Front window rail', (11, 9.5, Z_WIN), 'x'), ('Rear window rail', (829, 377.5, Z_WIN), '-x')):
-        add(nm, o, u, '-z', 'y' if u == 'x' else '-y', 818, 28, [('v0', 25, 0, 818)], note='Carries the clear window.')
-    for nm, o, u, n in (('Left window ledge', (10.5, 352, Z_WIN), '-y', 'x'), ('Right window ledge', (829.5, 35, Z_WIN), 'y', '-x')):
-        add(nm, o, u, '-z', n, 317, 25, [('v0', 25, 0, 317)], note='Carries the clear window.')
-    add('Window centre bar', (405, 374, Z_WIN-3), 'x', '-y', '-z', 30, 361, [('u0', 25, 26, 335)], note='Under both rails, supports the window joint.')
-    # 4 lamp compartment
+    # 3 front rail between door and fascia. Rivets go through the front frame
+    add('Front rail', (11, 9.5, Z_RAIL+3), 'x', '-z', 'y', 818, 31, [('v0', 25, 0, 818)],
+        holes=[(a, 18, r) for a in (25, 793)], note='Ties the front frame. The door seals on it, the fascia lip rests on it.')
+    # 4 lamps
     for nm, o, u, n in (('Left lamp rail', (10.5, 13, Z_TRAY-3), 'y', 'x'), ('Right lamp rail', (829.5, 335, Z_TRAY-3), '-y', '-x')):
         add(nm, o, u, 'z', n, 322, 25, [('v0', RAIL, 0, 322)], note='Lamp tray slides on the wide leg.')
     lh = [(x-TRAY_X, y-6.5, LAMP_CABLE) for x in LAMPS_X for y in LAMPS_Y]
@@ -148,15 +146,16 @@ def build():
     add('Lamp tray', (TRAY_X, 6.5, Z_TRAY), 'x', 'y', 'z', TRAY_W, 365.5,
         [('u0', 20, 0, 365.5), ('u1', 20, 0, 365.5), ('v0', 20, 3.5, TRAY_W-3.5), ('v1', 20, 3.5, TRAY_W-3.5)],
         holes=lh, slots=ls, note=f'Slots take holder screws {SCREW_PITCH-8:g} to {SCREW_PITCH+8:g} mm apart.', color='#D9B64A')
-    add('Lamp fascia', (DOOR_X, 6.5, Z_WIN+1), 'x', 'z', '-y', DOOR_W, TOP-23-Z_WIN,
-        holes=[(DOOR_W/2+i*165*DOOR_W/744, Z_TRAY+11-Z_WIN, r) for i in range(-2, 3)], note='Flat. Rivets to the lamp tray front fold.', color='#235F55')
+    add('Lamp fascia', (DOOR_X+DOOR_W, 3.5, Z_RAIL+4), '-x', 'z', 'y', DOOR_W, TOP-26-Z_RAIL,
+        [('v0', 37, 17, DOOR_W-17)], holes=[(DOOR_W/2+i*165*DOOR_W/744, Z_TRAY+8-Z_RAIL, r) for i in range(-2, 3)],
+        note='Rivets to the lamp tray front fold. The bottom lip drains condensation into the chamber.', color='#235F55')
     # 5 door
-    add('Door', (DOOR_X+DOOR_W, -12, 34), '-x', 'z', 'y', DOOR_W, Z_WIN-36,
-        [('u0', 15.5, 0, Z_WIN-36), ('u1', 15.5, 0, Z_WIN-36), ('v1', 15.5, 3.5, DOOR_W-3.5), ('v0', 27, 17, DOOR_W-17)],
+    add('Door', (DOOR_X+DOOR_W, -12, 34), '-x', 'z', 'y', DOOR_W, Z_RAIL-36,
+        [('u0', 15.5, 0, Z_RAIL-36), ('u1', 15.5, 0, Z_RAIL-36), ('v1', 15.5, 3.5, DOOR_W-3.5), ('v0', 27, 17, DOOR_W-17)],
         note='Long bottom fold drips into the tray.', color='#235F55')
     # 6 covers and tank lid
     add('Left port cover', (4.5, 100, 180), 'y', 'z', 'x', 190, 190, holes=four(95, 95, 85, 4.3), note='Closes the air conditioner return until fitted.', color='#679787')
-    add('Right port cover', (835.5, 290, Z_WIN-210), '-y', 'z', '-x', 190, 190, holes=four(95, 95, 85, 4.3), note='Closes the air conditioner supply until fitted.', color='#679787')
+    add('Right port cover', (835.5, 290, Z_RAIL-210), '-y', 'z', '-x', 190, 190, holes=four(95, 95, 85, 4.3), note='Closes the air conditioner supply until fitted.', color='#679787')
     zl = -TANK_BAY+TANK_H+3
     lx, lw, ld, ly, px = TANK_X-6, TANK_W+12, TANK_D+12, TANK_Y+TANK_D/2+6, TANK_W-66
     add('Tank lid', (lx, ly, zl), 'x', '-y', '-z', lw, ld,
@@ -169,8 +168,8 @@ def build():
         (SCREW_PITCH/2+SCREW_D/2+4 <= SOCKET_D/2-2 and SCREW_PITCH/2-SCREW_D/2-4 > LAMP_CABLE/2+3, 'screw slots miss the holder base or hit the cable hole'),
         (LAMPS_X[0]-SOCKET_D/2 >= 10.5+RAIL+1, 'end lamps hit the lamp rail'),
         (DOOR_X-7.5 >= 10 and TRAY_W > 600, 'post too wide or too narrow'),
-        (Z_WIN >= 188+250, 'under 250 mm left for the plants'),
-        (Z_WIN-90-21 >= 370 and Z_WIN-191 >= 285, 'side openings overlap'),
+        (BULB_TIP >= 188+250, 'under 250 mm left for the plants'),
+        (ZF-21 >= 370 and Z_RAIL-191 >= 285, 'side openings overlap'),
         (TANK_D <= 340 and TANK_Y+TANK_D/2+6-(cy+cs/2+25) >= 8, 'tank too deep, or too shallow for the drain opening'),
         (TANK_Y-TANK_D/2 >= 5 and TANK_W >= 250 and TANK_X+TANK_W <= 590, 'tank width or position leaves no room for the humidifier'),
         (TANK_H+3+30 <= TANK_BAY-SHELF_T, 'tank too tall for its shelf')):

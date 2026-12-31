@@ -5,7 +5,7 @@ from panels import *
 out = Path(sys.argv[1]).resolve(); step = sys.argv[2] if len(sys.argv) > 2 else None
 dz = float(sys.argv[3]) if step else 0
 P = build()
-CLEAR, STEEL, WHITE, TANK = '#CFE6EE', '#2B2B2B', '#F4F1E6', '#3C3F41'
+STEEL, TANK = '#2B2B2B', '#3C3F41'
 with sc.headless() as d:
     C = d.cmd
     def bx(n, lo, hi, op=None, col=None):
@@ -24,8 +24,8 @@ with sc.headless() as d:
         for x, y, w, l in p.slots:
             bx(p.name, *p.bbox(x-w/2, x+w/2, y-(l-w)/2, y+(l-w)/2, -1, T+1), op='cut')
             for e in (-1, 1): cy(p.name, p.world(x, y+e*(l-w)/2, -1), w, T+2, p.n, op='cut')
-    # window, two sheets
-    bx('Window left', [11.5, 13, Z_WIN], [419.5, 377, Z_WIN+3], col=CLEAR); bx('Window right', [420.5, 13, Z_WIN], [828.5, 377, Z_WIN+3], col=CLEAR)
+    # 120 mm mixing fan on 20 mm spacers inside the right wall, blowing left across the bulbs
+    zf = (Z_RAIL+3+Z_TRAY)/2; bx('Mixing fan', [784, 135, zf-60], [809, 255, zf+60], col='#2B2B2B')
     # printed chute: flange on the tray, oval tube through the shelf
     x, y, c = CHUTE
     def oval(n, w, z, h, op=None, col=None):
@@ -61,7 +61,7 @@ with sc.headless() as d:
         cy(n, [xx, yy, Z_TRAY-SOCKET_H-BULB_OUT], 60, BULB_OUT+SOCKET_H, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])
         cy(n, [xx, yy, Z_TRAY-25], SOCKET_D, 25, op='join')
     own = [b['name'] for b in d.measure(summary=True)['bodies']]
-    for k, v in cols.items(): C.appearance.assign(bodies=v, color=k, **({'opacity': .35} if k == CLEAR else {}))
+    for k, v in cols.items(): C.appearance.assign(bodies=v, color=k)
     plant = []
     if step:
         C.file.insert_step(path=str(Path(step).resolve()), translate=[0, 0, 0])
