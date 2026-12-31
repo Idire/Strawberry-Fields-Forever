@@ -113,7 +113,18 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 | 3 | 75 W | 5 to 6 °C |
 | 4 | 100 W | 7 to 8 °C |
 
-- This is useful in winter. In summer it means a 28 °C room gives a chamber of 31 °C or more with two groups on, which is too hot for good strawberry fruit set. On such days, cool during the light hours too, or turn a group off.
+- **The setup will stand in a basement that the owner says is not too hot in summer.** Its temperature has not been measured. With two groups on:
+
+| Basement | Lights on | Lights off | What it means |
+|---:|---:|---:|---|
+| 12 °C | 15 to 16 °C | about 12 °C | Slow growth. Add a third group before buying a heater |
+| 16 °C | 19 to 20 °C | about 16 °C | Good |
+| 20 °C | 23 to 24 °C | about 20 °C | Good, nights a little warm |
+| 24 °C | 27 to 28 °C | about 24 °C | Warm. Keep to two groups |
+| 27 °C | 30 to 31 °C | about 27 °C | Too warm for good fruit set. Cool it, or use one group |
+
+- Put a cheap minimum and maximum thermometer in the basement now. **Do not buy the air conditioner until it shows a need.** A portable one also needs somewhere outside the basement to blow its hot air.
+- Basements are often damp. Measure humidity too, because the humidifier may not be needed. When the lamps go off the air cools by 3 to 4 °C, which turns 70% humidity into almost 90%. If the basement itself is above about 75%, a small dehumidifier in the room protects the sockets better than anything inside the box.
 - Holding 21 °C in a 30 °C room needs about 135 W of cooling in the dark and 185 W with two groups on. A portable unit gives about 2000 W. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
 - Foam sheet (10 mm closed cell) on the outside of the walls is the cheapest improvement if cooling or winter condensation becomes a problem.
 - Plants in a sealed chamber use up the CO2 quickly. The 40 mm fan should give about 5 m³/h whenever the lamps are on. It also removes moisture, so it is still needed.
