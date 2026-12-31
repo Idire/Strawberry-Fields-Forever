@@ -9,11 +9,10 @@ from matplotlib.backends.backend_pdf import PdfPages
 from panels import *
 out = sys.argv[1]; os.makedirs(out+'/dxf', exist_ok=True)
 LAY = [('CUT', 7), ('V_GROOVE_90', 1), ('HOLES', 5), ('TEXT', 8)]
-WARN = '' if CONFIRMED else 'ESTIMATED SIZES - DO NOT CUT'
+warn = lambda p: f'ESTIMATED SIZE ({PENDING[p.name]}) - DO NOT CUT' if p.name in PENDING else ''
 def new():
     d = ezdxf.new('R2010', setup=True); d.units = 4
     for n, c in LAY: d.layers.add(n, color=c)
-    if WARN: d.modelspace().add_text(WARN, height=20, dxfattribs={'layer': 'TEXT'}).set_placement((0, -120))
     return d
 def draw(m, p, f):
     poly, lines = p.flat()
@@ -29,7 +28,7 @@ def draw(m, p, f):
         b = 1 if rot > 0 else -1
         m.add_lwpolyline([(*c0, b), (*c1, 0), (*c2, b), (*c3, 0)], format='xyb', close=True, dxfattribs={'layer': 'HOLES'})
     m.add_text(p.name, height=10, dxfattribs={'layer': 'TEXT'}).set_placement(f(30, 45))
-    if WARN: m.add_text(WARN, height=7, dxfattribs={'layer': 'TEXT'}).set_placement(f(30, 32))
+    if warn(p): m.add_text(warn(p), height=7, dxfattribs={'layer': 'TEXT'}).set_placement(f(30, 32))
 P = build()
 fix = lambda s: s.replace(' ', '-').lower()
 for p in P:
@@ -57,6 +56,7 @@ for W, H in ((2440, 1220), (3050, 1500)):
         draw(m, p, f)
         c = [f(*q) for q in p.flat()[0].exterior.coords]; ax.fill(*zip(*c), alpha=.35, ec='k')
         ax.text(sum(q[0] for q in c)/len(c), sum(q[1] for q in c)/len(c), p.name, ha='center', fontsize=7)
+    if PENDING: m.add_text('DO NOT CUT YET: '+', '.join(PENDING), height=30, dxfattribs={'layer': 'TEXT'}).set_placement((0, -60))
     for b in range(1+max(q[0] for q in r)):
         m.add_lwpolyline([(0, b*(H+200)), (W, b*(H+200)), (W, b*(H+200)+H), (0, b*(H+200)+H)], close=True, dxfattribs={'layer': 'TEXT'})
         ax.plot([0, W, W, 0, 0], [b*(H+200)+q for q in (0, 0, H, H, 0)], 'k', lw=1)
@@ -73,7 +73,7 @@ with PdfPages(out+'/Panels.pdf') as pdf:
         for x, y, w, l in p.slots: ax.annotate(f'slot {w:g} x {l:g} at {x:g}, {y:g}', (x+w/2, y), fontsize=7, color='b')
         ft = ', '.join(f'{h:g}' for _, h, _, _ in p.folds)
         ax.set_title(f'{i+1}. {p.name}', loc='left', fontsize=15)
-        if WARN: ax.set_title(WARN, loc='right', fontsize=12, color='r', weight='bold')
+        if warn(p): ax.set_title(warn(p), loc='right', fontsize=12, color='r', weight='bold')
         fig.text(.125, .05, f'Flat {b[2]-b[0]:g} x {b[3]-b[1]:g} mm. Main face {p.lu:g} x {p.lv:g}.'+(f' Folds {ft} mm, all 90° toward this face (red).' if ft else ' No folds.')+f' {p.note}\nSeen from the groove face. Origin at the main face corner.', fontsize=9)
         ax.set_aspect('equal'); ax.margins(.05); ax.grid(alpha=.25); pdf.savefig(fig); plt.close(fig)
 A = sum(p.flat()[0].area for p in P)/1e6

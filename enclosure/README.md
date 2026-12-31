@@ -6,7 +6,7 @@ A chamber of 3 mm aluminium sandwich panel on one shelf of an IKEA BROR (85 × 4
 |---|---|
 | ![Closed](closed.png) | ![Open](open.png) |
 
-> **Estimated sizes: do not cut yet.** Every drawing carries this mark until the values below are measured and `CONFIRMED = True` is set in `src/panels.py`.
+> **Two parts are not ready to cut: the lamp tray and the tank lid.** They wait for the holder screws and the tank, and their drawings are marked. The other 16 panels use measured sizes, IKEA's BROR models and the chosen bulb. Fold a test strip before cutting any of them. When a size is measured, remove its part from `PENDING` in `src/panels.py`.
 
 ## Measure before ordering
 
@@ -16,13 +16,14 @@ Type these into the block at the top of `src/panels.py`, then rerun the two scri
 |---|---:|---|---|---|
 | `HOOK` | 200 | Hook spacing up the BROR post | **IKEA 3D model** | Box height, chute length |
 | `POST` | 43 | Width of a front post, seen from the front | **IKEA 3D model**, 40 leg plus hook bosses | Door, fascia, front frame, lamp tray |
-| `SOCKET_D` | 80 | Lamp holder base diameter, 88 at most | Listing photo, against the E27 thread | Lamp spacing check |
-| `SOCKET_H` | 50 | Lamp holder height | Typical size | Lamp compartment height |
-| `SCREW_PITCH` | 54 | Between the holder's two screw holes | Listing photo | Lamp tray slots, which allow ±8 |
-| `BULB_L` | 107 | LED bulb length | 8 W A60 datasheet | Lamp compartment height |
+| `SOCKET_D` | 60 | Lamp holder base diameter | **Measured by the owner** | Lamp spacing check |
+| `SOCKET_H` | 50 | Lamp holder height | **Measured by the owner** | Lamp compartment height |
+| `SCREW_PITCH` | 40 | Between the holder's two screw holes | Listing photo, scaled to 60 mm | Lamp tray slots, which allow ±8 |
+| `SCREW_D` | 4.3 | Slot width for the holder's screws | Guess for an M4 screw | Lamp tray slots |
+| `BULB_L` | 110 | LED bulb length | IKEA listing | Lamp compartment height |
 | `TANK_W`, `TANK_D`, `TANK_H` | 380, 290, 315 | Outside of the tank, at the rim | Shop listing | Tank lid, chute length |
 
-The owner confirmed that the lamp holders are valid. Their sizes are still estimates.
+The owner confirmed that the lamp holders are valid. The screw spacing and screw size are still to be measured.
 
 ### BROR sizes
 
@@ -64,21 +65,38 @@ The holders are white surface-mount E27, 20 pieces, screwed to the underside of 
 
 Four groups of five, spread so that each group covers the whole bed. Group = (2 × column + row) mod 4 + 1, counting columns from the left and rows from the front, both from 0. Limit: 10 W per bulb, 50 W per group.
 
-Estimates with 806 lm, 8 W, 4000 K bulbs, assuming 14.5 µmol/s per 1000 lm, 8% window loss and 60% of the light reaching the bed (±30%):
+**Bulb:** [IKEA SOLHETTA E27, 806 lm, 5 W, 4000 K](https://www.ikea.com/es/es/p/solhetta-bombilla-led-e27-806-lumenes-globo-blanco-opalo-10591511/), article 105.915.11, 60 mm wide, colour rendering index 90, rated 25,000 hours. It was €3.49 for two on 31 December 2026, a price valid until 30 April 2027, and €4.99 before. It is not dimmable, which the four groups replace. IKEA's page does not say if it suits damp or closed fittings, so the clear window and the fan are both needed.
 
-| Groups on | Bulbs | Power | Light at the bed |
-|---|---:|---:|---:|
-| 2 | 10 | 80 W | about 210 µmol/m²/s |
-| 3 | 15 | 120 W | about 320 |
-| 4 | 20 | 160 W | about 425 |
+Estimates, assuming 14.5 µmol/s per 1000 lm, 8% window loss and 60% of the light reaching the bed (±30%):
 
-In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 hours of light gave far more fruit than 12, and raising the light from 200 to 450 made little difference. Start with 10 bulbs for 16 hours, measure, then add more if needed. Mara des Bois may respond differently.
+| Groups on | Bulbs | Power | Light at the bed | Bulb cost |
+|---|---:|---:|---:|---:|
+| 2 | 10 | 50 W | about 210 µmol/m²/s | €17.45 |
+| 3 | 15 | 75 W | about 320 | €27.92 (16 bulbs) |
+| 4 | 20 | 100 W | about 425 | €34.90 |
+
+With two groups, use 1 and 4 or 2 and 3. Both pairs keep all six plant positions within about 7% of the average in a simple light model.
+
+Cost of about 8,000 lm for 16 hours a day, with electricity assumed at €0.17 per kWh:
+
+| Bulb | Needed | Buy | Power | Electricity per year |
+|---|---:|---:|---:|---:|
+| **IKEA SOLHETTA 806 lm, 5 W** | 10 | €17.45 | 50 W | about €50 |
+| IKEA SOLHETTA 1521 lm, 9.5 W, 2700 K | 6 | €41.94 | 57 W | about €57 |
+| Lexman 1521 lm, 10.5 W (Leroy Merlin, three for €15.99) | 6 | €31.98 | 63 W | about €63 |
+| Lexman 1521 lm, 7.2 W, class A (three for €17.99) | 6 | €35.98 | 43 W | about €43 |
+
+The class A bulb would take more than two years to repay its higher price, and six bulbs light the bed less evenly.
+
+To check the real light, a phone light meter should read about 14,000 lux at leaf height for 200 µmol/m²/s from a white bulb. Phones are only roughly accurate.
+
+In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 hours of light gave far more fruit than 12, and raising the light from 200 to 450 made little difference. Start with 10 bulbs for 16 hours, measure, then add groups if needed. Mara des Bois may respond differently.
 
 ## Heat and air
 
-- The lamp fan needs about 45 m³/h to carry 120 W at an 8 °C rise.
-- The panel barely insulates (U about 5.6 W/m²K). The chamber loses or gains about 8.7 W per °C. With three groups on, expect it to run very roughly 4 to 5 °C above the room.
-- Holding 21 °C in a 30 °C room needs about 120 W of cooling. A portable unit gives about 2000 W, more than fifteen times that. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
+- The lamp fan needs about 20 m³/h to carry 50 W at an 8 °C rise, or 40 m³/h for all 20 bulbs.
+- The panel barely insulates (U about 5.6 W/m²K). The chamber loses or gains about 8.7 W per °C. With two groups on, expect it to run very roughly 2 to 3 °C above the room.
+- Holding 21 °C in a 30 °C room needs about 100 W of cooling. A portable unit gives about 2000 W, some twenty times that. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
 - Foam sheet (10 mm closed cell) on the outside of the walls is the cheapest improvement if cooling or winter condensation becomes a problem.
 - Plants in a sealed chamber use up the CO2 quickly. The 40 mm fan should give about 5 m³/h whenever the lamps are on.
 
@@ -96,7 +114,7 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Joints must fit in the 40 mm above the lamp tray. The holders' backs are open in the listing's style of base, so put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, and keep the screw tips clear of the wiring. Do not use a holder that has no voltage marking.
 3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
 4. Unplug before removing the fascia.
-5. Fit two thermal cutouts in the lamp compartment: a normally closed one in the controller's 12 V lamp relay loop, and a one-shot or manual-reset one in the mains feed. The bulbs checked are rated to 40 °C ambient.
+5. Fit two thermal cutouts in the lamp compartment: a normally closed one in the controller's 12 V lamp relay loop, and a one-shot or manual-reset one in the mains feed. LED bulbs are commonly rated for 40 °C surroundings, so keep the compartment below that.
 6. Ordinary sandwich panel has a combustible polyethylene core. Ask for a fire-retardant (FR) core.
 7. Cables entering from below or behind need a drip loop. Rubber grommet every hole.
 
