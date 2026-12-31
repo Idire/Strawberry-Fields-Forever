@@ -85,7 +85,7 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 ## Water
 
 - Pump: the owner's choice is a JN-500, 10 W, EU plug, listed at 600 L/h and 1.25 m maximum head. At 0.6 to 0.8 m of lift, a straight line between those two figures gives about 3 to 5 L/min. If the real head is only 1.0 m, it gives 1.5 to 3.5 L/min. The planter wants 1.0 L/min, 1.2 at most, so the pump is strong enough and must be turned down.
-- Setting the flow: fit a tee in the supply hose just above the tank lid, with a tap on its side branch. The branch goes back into the tank through the 40 mm hole, beside the pump cable, and adds some extra stirring. Fit a second tap on the hose to the planter. With that hose end over a jug at planter height, adjust the taps until 1 litre takes 60 seconds, never less than 50. Check again when the tank is low, and after cleaning. A relay can only switch this pump on and off, see [the controller notes](../controller/README.md).
+- Setting the flow: fit a tee in the supply hose just above the tank lid, with a tap on its side branch. The branch goes back into the tank through the 40 mm hole, beside the pump cable, and adds some extra stirring. Fit a second tap on the hose to the planter. With that hose end over a jug at planter height, adjust the taps until 1 litre takes 60 seconds, never less than 50. Check again when the tank is low, and after cleaning. A relay can only switch this pump on and off, see [the controller guide](../controller/README.md#which-pump).
 - The drop is estimated to remove about 20% of the oxygen shortfall on each pass, or about half per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
 
 ## Electrical safety
