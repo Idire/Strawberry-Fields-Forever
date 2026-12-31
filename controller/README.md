@@ -34,6 +34,22 @@ Each output has a + pin (left) and a switched − pin (right), a flyback diode a
 
 **The pump runs whenever 12 V is present**, even with no firmware, because roots in a thin film dry out fast. Unplug it while testing on the bench. Some brushless pumps restart badly at low PWM, so find the lowest reliable speed with water.
 
+### Which pump
+
+The board is the same for both kinds. Only the wiring and one firmware setting differ.
+
+| | 12 V pump (recommended) | 230 V pump, such as the JN-500 |
+|---|---|---|
+| Wiring | Straight to PUMP, + and − | PUMP drives a fifth 12 V relay (coil up to 0.1 A), which feeds a socket for the pump in the mains box |
+| `pump_on_relay` in the firmware | `"false"` | `"true"`. **Never leave it at `"false"`, or the relay chatters below 100%.** |
+| Flow control | Knob | Valve and return branch at the pump |
+| No firmware running | Pump runs | Pump runs, because the relay closes |
+| Tank | Low voltage only | Mains in the tank |
+
+The planter needs 60 L/h. The JN-500 is rated 600 L/h and 1.25 m. A straight line between those figures gives very roughly 200 L/h at 0.8 m, so it needs a tee that returns the surplus to the tank. Measure the real flow.
+
+A 230 V pump breaks the enclosure's rule that only 12 V enters the tank. If you use one anyway, supply it through the 30 mA residual-current device, give the cable a drip loop, and **unplug the pump before putting a hand in the water**. Have the electrician check it with the lamps.
+
 ## Inputs, top edge
 
 | Label | Use |

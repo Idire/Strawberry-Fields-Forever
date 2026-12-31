@@ -1,5 +1,10 @@
 # Starter firmware: lights and pump, with safety stops. ESPHome 2026.12 or later.
 # Flash over USB-C the first time, then over Wi-Fi. Validated, not yet run on a board.
+substitutions:
+  # "false": 12 V pump wired to PUMP, with variable speed.
+  # "true": PUMP drives a relay coil that switches a 230 V pump. On/off only, so the relay never chatters.
+  pump_on_relay: "false"
+
 esphome:
   name: grow-controller
   friendly_name: Strawberries
@@ -210,7 +215,7 @@ script:
           id: pump_pwm
           level: !lambda |-
             if (!id(pump).state || id(tank_low).state || id(leak).state) return 0.0f;
-            return id(pump_speed).state / 100.0f;
+            return ${pump_on_relay} ? 1.0f : id(pump_speed).state / 100.0f;
   - id: apply_lights         # groups close 300 ms apart, so their inrush never adds up
     mode: restart
     then:
@@ -259,6 +264,7 @@ display:
       it.print(10, 90, id(small), grey, "Pump");
       if (id(tank_low).state) it.print(10, 114, id(big), red, "Tank low");
       else if (id(leak).state) it.print(10, 114, id(big), red, "Water leak");
+      else if (id(pump).state && ${pump_on_relay}) it.print(10, 114, id(big), green, "On");
       else if (id(pump).state) it.printf(10, 114, id(big), green, "%.0f %%", id(pump_speed).state);
       else it.print(10, 114, id(big), grey, "Off");
       if (id(lamp_temp).has_state()) it.printf(10, 180, id(small), white, "Lamp space %.1f °C", id(lamp_temp).state);
