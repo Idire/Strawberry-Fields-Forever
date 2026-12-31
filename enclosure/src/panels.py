@@ -8,21 +8,24 @@ from shapely.geometry import box, Point, LineString
 from shapely.ops import unary_union
 
 # ---- MEASURE THESE, then rerun flats.py and model.py ----
-# HOOK and POST come from IKEA's own 3D models. The rest are still estimates.
+# HOOK and POST come from IKEA's own 3D models, SOCKET_D and SOCKET_H from the owner.
+# The screw and tank sizes are still estimates.
 M = dict(
     HOOK=200,          # BROR hook spacing up the post
     POST=43,           # width of a front post, 40 leg plus hook bosses
-    SOCKET_D=80,       # E27 holder base diameter, scaled from the listing photo
-    SOCKET_H=50,       # E27 holder total height
-    SCREW_PITCH=54,    # between its two screw holes, slots allow +/- 8
-    BULB_L=107,        # E27 A60 LED bulb, overall
+    SOCKET_D=60,       # E27 holder base diameter, measured
+    SOCKET_H=50,       # E27 holder total height, measured
+    SCREW_PITCH=40,    # ESTIMATE between its two screw holes, slots allow +/- 8
+    SCREW_D=4.3,       # ESTIMATE of the slot width for its screws
+    BULB_L=110,        # IKEA SOLHETTA E27 806 lm, 60 mm wide
     TANK_W=380, TANK_D=290, TANK_H=315,  # outside, BAMBOX 24 L from its listing
 )
-CONFIRMED = False      # set True once every value above is measured: removes the DO NOT CUT marks
+# parts that still rest on an estimate. Remove a name once its sizes are measured.
+PENDING = {'Lamp tray': 'holder screws', 'Tank lid': 'tank'}
 # try other values without editing: BROR_SET="POST=45,TANK_H=220" python ...
 for kv in filter(None, os.environ.get('BROR_SET', '').split(',')):
     k, v = kv.split('='); assert k.strip() in M, k; M[k.strip()] = float(v)
-HOOK, POST, SOCKET_D, SOCKET_H, SCREW_PITCH, BULB_L, TANK_W, TANK_D, TANK_H = M.values()
+HOOK, POST, SOCKET_D, SOCKET_H, SCREW_PITCH, SCREW_D, BULB_L, TANK_W, TANK_D, TANK_H = M.values()
 
 # ---- derived ----
 T = 3.0                # sandwich panel thickness
@@ -141,7 +144,7 @@ def build():
     for nm, o, u, n in (('Left lamp rail', (10.5, 13, Z_TRAY-3), 'y', 'x'), ('Right lamp rail', (829.5, 335, Z_TRAY-3), '-y', '-x')):
         add(nm, o, u, 'z', n, 322, 25, [('v0', RAIL, 0, 322)], note='Lamp tray slides on the wide leg.')
     lh = [(x-TRAY_X, y-6.5, LAMP_CABLE) for x in LAMPS_X for y in LAMPS_Y]
-    ls = [(x-TRAY_X, y-6.5+i*SCREW_PITCH/2, 4.3, 12.3) for x in LAMPS_X for y in LAMPS_Y for i in (-1, 1)]
+    ls = [(x-TRAY_X, y-6.5+i*SCREW_PITCH/2, SCREW_D, SCREW_D+8) for x in LAMPS_X for y in LAMPS_Y for i in (-1, 1)]
     add('Lamp tray', (TRAY_X, 6.5, Z_TRAY), 'x', 'y', 'z', TRAY_W, 365.5,
         [('u0', 20, 0, 365.5), ('u1', 20, 0, 365.5), ('v0', 20, 3.5, TRAY_W-3.5), ('v1', 20, 3.5, TRAY_W-3.5)],
         holes=lh, slots=ls, note=f'Slots take holder screws {SCREW_PITCH-8:g} to {SCREW_PITCH+8:g} mm apart.', color='#D9B64A')
@@ -163,7 +166,7 @@ def build():
     # fit rules: fail loudly instead of drawing a box that cannot be built
     for ok, why in (
         (LAMPS_Y[1]-LAMPS_Y[0] >= SOCKET_D+2 and LAMP_DX >= SOCKET_D+2, 'lamp holders touch each other'),
-        (SCREW_PITCH/2+6.2 <= SOCKET_D/2-2 and SCREW_PITCH/2-6.2 > LAMP_CABLE/2+3, 'screw slots miss the holder base or hit the cable hole'),
+        (SCREW_PITCH/2+SCREW_D/2+4 <= SOCKET_D/2-2 and SCREW_PITCH/2-SCREW_D/2-4 > LAMP_CABLE/2+3, 'screw slots miss the holder base or hit the cable hole'),
         (LAMPS_X[0]-SOCKET_D/2 >= 10.5+RAIL+1, 'end lamps hit the lamp rail'),
         (DOOR_X-7.5 >= 10 and TRAY_W > 600, 'post too wide or too narrow'),
         (Z_WIN >= 188+250, 'under 250 mm left for the plants'),

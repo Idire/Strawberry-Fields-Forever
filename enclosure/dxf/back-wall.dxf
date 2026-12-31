@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461406.715324074
+2461406.722766204
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461406.715324074
+2461406.722766204
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-A7
+A5
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{DE843BD9-33DF-4E31-A7B3-81D387824E91}
+{2B363109-BDEA-4288-8D35-23AE84A27096}
   9
 $VERSIONGUID
   2
-{55E0757D-FFB2-492C-89F3-FEC8A25F5CA6}
+{B013405F-B88D-40A4-BFED-1CD76A39EFCA}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -3181,7 +3181,7 @@ ACAD
   0
 APPID
   5
-A4
+A2
 330
 3
 100
@@ -3195,7 +3195,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-A5
+A3
 330
 3
 100
@@ -5305,39 +5305,9 @@ SECTION
   2
 ENTITIES
   0
-TEXT
-  5
-8E
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-0.0
- 20
--120.0
- 30
-0.0
- 40
-20.0
-  1
-ESTIMATED SIZES - DO NOT CUT
- 11
-0.0
- 21
--120.0
- 31
-0.0
-100
-AcDbText
-  0
 LWPOLYLINE
   5
-8F
+8E
 330
 17
 100
@@ -5369,7 +5339,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-90
+8F
 330
 17
 100
@@ -5382,6 +5352,26 @@ AcDbCircle
 809.0
  20
 37.0
+ 30
+0.0
+ 40
+2.1
+  0
+CIRCLE
+  5
+90
+330
+17
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbCircle
+ 10
+809.0
+ 20
+202.0
  30
 0.0
  40
@@ -5401,7 +5391,7 @@ AcDbCircle
  10
 809.0
  20
-202.0
+367.0
  30
 0.0
  40
@@ -5421,7 +5411,7 @@ AcDbCircle
  10
 809.0
  20
-367.0
+529.0
  30
 0.0
  40
@@ -5441,26 +5431,6 @@ AcDbCircle
  10
 809.0
  20
-532.0
- 30
-0.0
- 40
-2.1
-  0
-CIRCLE
-  5
-94
-330
-17
-100
-AcDbEntity
-  8
-HOLES
-100
-AcDbCircle
- 10
-809.0
- 20
 701.0
  30
 0.0
@@ -5469,7 +5439,7 @@ AcDbCircle
   0
 CIRCLE
   5
-95
+94
 330
 17
 100
@@ -5489,7 +5459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-96
+95
 330
 17
 100
@@ -5509,7 +5479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-97
+96
 330
 17
 100
@@ -5529,7 +5499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-98
+97
 330
 17
 100
@@ -5541,7 +5511,7 @@ AcDbCircle
  10
 9.0
  20
-532.0
+529.0
  30
 0.0
  40
@@ -5549,7 +5519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-99
+98
 330
 17
 100
@@ -5569,7 +5539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-9A
+99
 330
 17
 100
@@ -5581,7 +5551,27 @@ AcDbCircle
  10
 709.0
  20
-516.0
+513.0
+ 30
+0.0
+ 40
+2.1
+  0
+CIRCLE
+  5
+9A
+330
+17
+100
+AcDbEntity
+  8
+HOLES
+100
+AcDbCircle
+ 10
+559.0
+ 20
+513.0
  30
 0.0
  40
@@ -5599,9 +5589,9 @@ HOLES
 100
 AcDbCircle
  10
-559.0
+409.0
  20
-516.0
+513.0
  30
 0.0
  40
@@ -5619,9 +5609,9 @@ HOLES
 100
 AcDbCircle
  10
-409.0
+259.0
  20
-516.0
+513.0
  30
 0.0
  40
@@ -5639,9 +5629,9 @@ HOLES
 100
 AcDbCircle
  10
-259.0
+109.0
  20
-516.0
+513.0
  30
 0.0
  40
@@ -5659,13 +5649,13 @@ HOLES
 100
 AcDbCircle
  10
-109.0
+784.0
  20
-516.0
+641.0
  30
 0.0
  40
-2.1
+10.0
   0
 CIRCLE
   5
@@ -5679,7 +5669,7 @@ HOLES
 100
 AcDbCircle
  10
-784.0
+34.0
  20
 641.0
  30
@@ -5701,27 +5691,7 @@ AcDbCircle
  10
 34.0
  20
-641.0
- 30
-0.0
- 40
-10.0
-  0
-CIRCLE
-  5
-A1
-330
-17
-100
-AcDbEntity
-  8
-HOLES
-100
-AcDbCircle
- 10
-34.0
- 20
-486.0
+483.0
  30
 0.0
  40
@@ -5729,7 +5699,7 @@ AcDbCircle
   0
 TEXT
   5
-A2
+A1
 330
 17
 100
@@ -5752,36 +5722,6 @@ Back wall
 30.0
  21
 45.0
- 31
-0.0
-100
-AcDbText
-  0
-TEXT
-  5
-A3
-330
-17
-100
-AcDbEntity
-  8
-TEXT
-100
-AcDbText
- 10
-30.0
- 20
-32.0
- 30
-0.0
- 40
-7.0
-  1
-ESTIMATED SIZES - DO NOT CUT
- 11
-30.0
- 21
-32.0
  31
 0.0
 100
@@ -6877,7 +6817,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-A6
+A4
   0
 DICTIONARYVAR
   5
@@ -6889,7 +6829,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T17:10:04.576230+00:00
+1.4.5 @ 2026-12-31T17:20:47.111439+00:00
   0
 VISUALSTYLE
   5
@@ -7593,7 +7533,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-A6
+A4
 330
 2D
 100
@@ -7601,7 +7541,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T17:10:04.579884+00:00
+1.4.5 @ 2026-12-31T17:20:47.115202+00:00
   0
 ENDSEC
   0
