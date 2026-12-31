@@ -40,7 +40,8 @@ with sc.headless() as d:
     cy('Supply hose', [HOSE[0], HOSE[1], 60-TANK_BAY], 16, 120+TANK_BAY, col='#679787')
     bx('Humidifier envelope', [600, 95, -TANK_BAY], [800, 295, 300-TANK_BAY], col='#B9C7C5')
     bx('Controller envelope', [610, 60, BAY], [810, 210, BAY+70], col='#679787')
-    # BROR, simplified and assumed: 40 x 40 x 2 angle posts, 50 deep shelves
+    # BROR, simplified from measurements of IKEA's 3D models: angle posts, shelves
+    # with a rim and one crossbar in the middle. Hook tips reach about 4 past the post skin.
     for i, (px, sx) in enumerate(((-5, 1), (845, -1))):
         for j, (py, sy) in enumerate(((-5, 1), (395, -1))):
             n = f'Post {i*2+j+1}'
@@ -48,7 +49,8 @@ with sc.headless() as d:
             X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -TANK_BAY-60], [X[1], Y[1], 1840-TANK_BAY], col=STEEL)
             X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -TANK_BAY-60], [X[1], Y[1], 1840-TANK_BAY], op='join')
     for n, z in (('Shelf tank', -TANK_BAY), ('Shelf chamber', 0), ('Shelf above', BAY)):
-        bx(n, [0, 0, z-50], [840, 390, z], col='#4A4A4A'); bx(n, [1.5, 1.5, z-51], [838.5, 388.5, z-1.5], op='cut')
+        bx(n, [-1.3, -.7, z-SHELF_T], [841.3, 390.7, z], col='#4A4A4A'); bx(n, [.2, .8, z-SHELF_T-1], [839.8, 389.2, z-1.5], op='cut')
+        bx(n, [415, 0, z-SHELF_T], [424.5, 390, z-1], op='join')
     bx('Shelf chamber', [x-22, y-c/2, -5], [x+22, y+c/2, 5], op='cut')
     for e in (-1, 1): cy('Shelf chamber', [x, y+e*c/2, -5], 44, 10, op='cut')
     cy('Shelf chamber', [*HOSE, -5], 25, 10, op='cut')

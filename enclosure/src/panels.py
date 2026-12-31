@@ -7,10 +7,11 @@ import os
 from shapely.geometry import box, Point, LineString
 from shapely.ops import unary_union
 
-# ---- MEASURE THESE, then rerun flats.py and model.py. All are estimates. ----
+# ---- MEASURE THESE, then rerun flats.py and model.py ----
+# HOOK and POST come from IKEA's own 3D models. The rest are still estimates.
 M = dict(
-    HOOK=200,          # BROR hook spacing up the post, scaled from IKEA's photo
-    POST=40,           # width of a front post, seen from the front
+    HOOK=200,          # BROR hook spacing up the post
+    POST=43,           # width of a front post, 40 leg plus hook bosses
     SOCKET_D=80,       # E27 holder base diameter, scaled from the listing photo
     SOCKET_H=50,       # E27 holder total height
     SCREW_PITCH=54,    # between its two screw holes, slots allow +/- 8
@@ -27,7 +28,8 @@ HOOK, POST, SOCKET_D, SOCKET_H, SCREW_PITCH, BULB_L, TANK_W, TANK_D, TANK_H = M.
 T = 3.0                # sandwich panel thickness
 SHELF_W, SHELF_D = 840, 390
 BAY, TANK_BAY = 4*HOOK, 3*HOOK   # shelf pitches: above the chamber, below it
-TOP = BAY-50-15        # shelf is 50 deep, 15 spare
+SHELF_T = 52           # shelf edge depth, 51.6 in IKEA's model
+TOP = BAY-SHELF_T-13   # 13 spare
 Z_TRAY = TOP-46        # underside of the lamp tray
 BULB_OUT = BULB_L-25   # about 25 of the bulb sits inside the holder
 Z_WIN = Z_TRAY-max(SOCKET_H+BULB_OUT+20, 140)-3  # underside of the clear window
@@ -168,7 +170,7 @@ def build():
         (Z_WIN-90-21 >= 370 and Z_WIN-191 >= 285, 'side openings overlap'),
         (TANK_D <= 340 and TANK_Y+TANK_D/2+6-(cy+cs/2+25) >= 8, 'tank too deep, or too shallow for the drain opening'),
         (TANK_Y-TANK_D/2 >= 5 and TANK_W >= 250 and TANK_X+TANK_W <= 590, 'tank width or position leaves no room for the humidifier'),
-        (TANK_H+3+30 <= TANK_BAY-50, 'tank too tall for its shelf')):
+        (TANK_H+3+30 <= TANK_BAY-SHELF_T, 'tank too tall for its shelf')):
         assert ok, why
     for p in P:  # flats are drawn from the groove face, so each frame must be right-handed
         u, v, n = p.u, p.v, p.n
