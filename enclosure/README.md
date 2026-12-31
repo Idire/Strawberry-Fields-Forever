@@ -6,7 +6,7 @@ A chamber of 3 mm aluminium sandwich panel on one shelf of an IKEA BROR (85 × 4
 |---|---|
 | ![Closed](closed.png) | ![Open](open.png) |
 
-> **Two parts are not ready to cut: the lamp tray and the tank lid.** They wait for the holder screws and the tank, and their drawings are marked. The other 16 panels use measured sizes, IKEA's BROR models and the chosen bulb. Fold a test strip before cutting any of them. When a size is measured, remove its part from `PENDING` in `src/panels.py`.
+> **Two parts are not ready to cut: the lamp tray and the tank lid.** They wait for the holder screws and the tank, and their drawings are marked. The other 12 panels use measured sizes, IKEA's BROR models and the chosen bulb. Fold a test strip before cutting any of them. When a size is measured, remove its part from `PENDING` in `src/panels.py`.
 
 ## Measure before ordering
 
@@ -17,10 +17,10 @@ Type these into the block at the top of `src/panels.py`, then rerun the two scri
 | `HOOK` | 200 | Hook spacing up the BROR post | **IKEA 3D model** | Box height, chute length |
 | `POST` | 43 | Width of a front post, seen from the front | **IKEA 3D model**, 40 leg plus hook bosses | Door, fascia, front frame, lamp tray |
 | `SOCKET_D` | 60 | Lamp holder base diameter | **Measured by the owner** | Lamp spacing check |
-| `SOCKET_H` | 50 | Lamp holder height | **Measured by the owner** | Lamp compartment height |
+| `SOCKET_H` | 50 | Lamp holder height | **Measured by the owner** | Height of the bulbs |
 | `SCREW_PITCH` | 40 | Between the holder's two screw holes | Listing photo, scaled to 60 mm | Lamp tray slots, which allow ±8 |
 | `SCREW_D` | 4.3 | Slot width for the holder's screws | Guess for an M4 screw | Lamp tray slots |
-| `BULB_L` | 110 | LED bulb length | IKEA listing | Lamp compartment height |
+| `BULB_L` | 110 | LED bulb length | IKEA listing | Height of the bulbs |
 | `TANK_W`, `TANK_D`, `TANK_H` | 380, 290, 315 | Outside of the tank, at the rim | Shop listing | Tank lid, chute length |
 
 The owner confirmed that the lamp holders are valid. The screw spacing and screw size are still to be measured.
@@ -42,22 +42,28 @@ With 800 mm between shelves the chamber has 748 mm clear, and with 600 mm below 
 ## Layout
 
 - **Floor tray** (30 mm lips) is the lowest and outermost part. Walls stand inside it, so condensation and spills run into the tray and down the oval drain chute to the tank. If the planter drain blocks, its water follows the same route.
-- **Chamber:** 819 × 368 mm inside. There is about 345 mm between the top of the planter and the window.
-- **Clear window** (3 mm acrylic, two sheets of 408 × 364) separates the damp chamber from the lamps.
-- **Lamp compartment:** 20 positions on a tray that slides out of the front once the fascia and tray are released. A 120 mm fan on the left pulls room air across the lamps from the matching hole on the right.
-- **Door:** one folded leaf. Use lift-off hinges on the left, magnetic catches on the right, and foam seal (3 mm on the side frames, 6 mm on the front window rail). Its long bottom fold drips into the floor tray. Plug the small corner notches with foam.
+- **Chamber:** 819 × 368 mm inside, with plants and lamps sharing the same air. There is about 365 mm between the top of the planter and the bulbs. Keep leaves at least 50 mm below them.
+- **Lamps:** 20 positions on a tray that slides out of the front once the fascia is loosened. Bulbs can be changed through the door. The owner chose to leave out the clear window and lamp fan of earlier drawings, so that the lamps warm the plants by day.
+- **Mixing fan:** a 120 mm 12 V fan inside the right wall, level with the bulbs, on 20 mm spacers. It blows left across the bulbs and runs all the time from the controller's MIX plug. It keeps the sockets drier and stops hot air collecting at the top.
+- **Front rail and fascia:** the rail ties the front together and the door seals against it. The fascia hides the bulbs. Its bottom lip rests on the rail, on a 3 mm foam strip at the front edge, so condensation runs back into the chamber.
+- **Door:** one folded leaf. Use lift-off hinges on the left, magnetic catches on the right, and foam seal (3 mm on the side frames, 6 mm on the front rail). Its long bottom fold drips into the floor tray. Plug the small corner notches with foam.
 - **Return:** both planter tails (X 40, Y 279 and 321) empty into the printed chute. Water then falls about 37 cm to a 200 mm deep reservoir. The chute stops above the tank rim, so the tank slides out forward once the hose is disconnected.
 - **Tank:** [BAMBOX 24 L black polypropylene box](https://www.leroymerlin.es/productos/caja-de-almacenaje-con-tapa-bambox-material-reciclado-alta-resistencia-negro-31-5x29x38-cm-24l-82157007.html) from Leroy Merlin, €12.99 when checked. The listing swaps width and height in one place, so measure it. Filled 200 mm deep it holds roughly 14 L, with about 9 L spare for water draining back. It is a storage box, not sold for food or liquids: fill it and leave it a day before use. The milled lid replaces its own lid and has a 60 mm filling hole, a 40 mm hole for the pump plug and return hose, and three 16 mm probe holes.
-- **Controller:** on the shelf above, front right, dry and above all water. The board is 100 × 100 mm and about 32 mm deep, with a 12 V 5 A supply beside it.
-- **Mains box:** closed, on the same shelf at the left, with 380 × 250 × 130 mm reserved. It holds the 30 mA residual-current device, the 6 A lamp breaker, six relays (four lamp groups, pump, humidifier) and the pump socket. Cables run down the back with drip loops. The run from the pump is about 2 m, so measure the pump cable. Extend it only from the dry side, never under water.
+- **Controller:** one closed plastic box, 300 wide × 220 high × 120 mm deep, standing in the middle of the shelf above with its lid and screen facing forward. It replaces the 12 V supply, relays and separate mains box of revision 1. Fix it to the shelf so that a pulled cable cannot tip it. Keep about 120 mm free on its left for plugs and 60 mm on its right. See [the controller guide](../controller/README.md).
+- **Cables:** mains uses the left side of the box, 12 V and sensors the right, and nothing enters from below. Keep the same split behind the enclosure, with grommets in all three 20 mm holes and a drip loop in every cable:
+  - Lamp cable: rear left hole (X 45), then up behind the tray to the joints above it.
+  - Fans, thermostat and lamp temperature probe: upper rear right hole (X 795).
+  - Chamber sensors: lower rear right hole (X 795).
+  - Pump and humidifier: up the back to their sockets on the left of the box. Each run is about 2 m, so measure both cables. Extend them only from the dry side, never under water.
 
 | Side opening | Position (Y, Z) | Use |
 |---|---|---|
-| Ø114, both sides | 195, 612 | Lamp compartment air |
+| Four Ø4.3, right | 195, 612 | Mixing fan screws |
 | Ø152, right | 195, 419 | Cold air in, covered until fitted |
 | Ø152, left | 195, 275 | Air back to the air conditioner, covered until fitted |
 | Ø50, right | 95, 260 | Humidifier mist, humidifier stands on the tank shelf |
-| Ø38, left and right | 195, 444 and 290, 260 | Fresh air fan and filtered inlet |
+| Ø38, left | 195, 612 | Fresh air fan, blowing out the warmest and dampest air |
+| Ø38, right | 290, 260 | Filtered inlet |
 
 ## Lamps
 
@@ -65,15 +71,15 @@ The holders are white surface-mount E27, 20 pieces, screwed to the underside of 
 
 Four groups of five, spread so that each group covers the whole bed. Group = (2 × column + row) mod 4 + 1, counting columns from the left and rows from the front, both from 0. Limit: 10 W per bulb, 50 W per group.
 
-**Bulb:** [IKEA SOLHETTA E27, 806 lm, 5 W, 4000 K](https://www.ikea.com/es/es/p/solhetta-bombilla-led-e27-806-lumenes-globo-blanco-opalo-10591511/), article 105.915.11, 60 mm wide, colour rendering index 90, rated 25,000 hours. It was €3.49 for two on 31 December 2026, a price valid until 30 April 2027, and €4.99 before. It is not dimmable, which the four groups replace. IKEA's page does not say if it suits damp or closed fittings, so the clear window and the fan are both needed.
+**Bulb:** [IKEA SOLHETTA E27, 806 lm, 5 W, 4000 K](https://www.ikea.com/es/es/p/solhetta-bombilla-led-e27-806-lumenes-globo-blanco-opalo-10591511/), article 105.915.11, 60 mm wide, colour rendering index 90, rated 25,000 hours. It was €3.49 for two on 31 December 2026, a price valid until 30 April 2027, and €4.99 before. It is not dimmable, which the four groups replace. IKEA's page does not say if it suits damp places. Here it sits in damp air, so expect some to fail early and keep spares.
 
-Estimates, assuming 14.5 µmol/s per 1000 lm, 8% window loss and 60% of the light reaching the bed (±30%):
+Estimates, assuming 14.5 µmol/s per 1000 lm and 60% of the light reaching the bed (±30%):
 
 | Groups on | Bulbs | Power | Light at the bed | Bulb cost |
 |---|---:|---:|---:|---:|
-| 2 | 10 | 50 W | about 210 µmol/m²/s | €17.45 |
-| 3 | 15 | 75 W | about 320 | €27.92 (16 bulbs) |
-| 4 | 20 | 100 W | about 425 | €34.90 |
+| 2 | 10 | 50 W | about 230 µmol/m²/s | €17.45 |
+| 3 | 15 | 75 W | about 345 | €27.92 (16 bulbs) |
+| 4 | 20 | 100 W | about 460 | €34.90 |
 
 **Put the first ten bulbs in groups 1 and 4.** The controller turns groups on in the order 1, 4, 2, 3, two by default, so bulbs in 2 and 3 alone would stay dark. Seen from the front, groups 1 and 4 are:
 
@@ -99,33 +105,57 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 
 ## Heat and air
 
-- The lamp fan needs about 20 m³/h to carry 50 W at an 8 °C rise, or 40 m³/h for all 20 bulbs.
-- The panel barely insulates (U about 5.6 W/m²K). The chamber loses or gains about 8.7 W per °C. With two groups on, expect it to run very roughly 2 to 3 °C above the room.
-- Holding 21 °C in a 30 °C room needs about 100 W of cooling. A portable unit gives about 2000 W, some twenty times that. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
+- The panel barely insulates (U about 5.6 W/m²K). With the small fresh air fan running, the chamber loses or gains about 15 W per °C. All lamp power now ends up as heat in it.
+
+| Groups on | Lamp heat | Chamber above the room, estimated |
+|---|---:|---:|
+| 2 | 50 W | 3 to 4 °C |
+| 3 | 75 W | 5 to 6 °C |
+| 4 | 100 W | 7 to 8 °C |
+
+- This is useful in winter. In summer it means a 28 °C room gives a chamber of 31 °C or more with two groups on, which is too hot for good strawberry fruit set. On such days, cool during the light hours too, or turn a group off.
+- Holding 21 °C in a 30 °C room needs about 135 W of cooling in the dark and 185 W with two groups on. A portable unit gives about 2000 W. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
 - Foam sheet (10 mm closed cell) on the outside of the walls is the cheapest improvement if cooling or winter condensation becomes a problem.
-- Plants in a sealed chamber use up the CO2 quickly. The 40 mm fan should give about 5 m³/h whenever the lamps are on.
+- Plants in a sealed chamber use up the CO2 quickly. The 40 mm fan should give about 5 m³/h whenever the lamps are on. It also removes moisture, so it is still needed.
+- **Condensation** forms mostly after the lamps go off, when the air cools. Four cheap measures keep it off the sockets:
+  - Run the mixing fan day and night.
+  - Line the underside of the top cap with 10 mm self-extinguishing closed-cell foam. It is the cold surface right above the lamp joints.
+  - Keep the humidifier off in the dark, and aim for 65 to 75% humidity by day.
+  - Use low-mineral water in an ultrasonic humidifier, or use an evaporative one. Hard tap water leaves a mineral film that can conduct when damp. Point the mist at the plants, never up.
 
 ## Water
 
 - Pump: the owner's choice is a JN-500, 10 W, EU plug, listed at 600 L/h and 1.25 m maximum head. At 0.6 to 0.8 m of lift, a straight line between those two figures gives about 3 to 5 L/min. If the real head is only 1.0 m, it gives 1.5 to 3.5 L/min. The planter wants 1.0 L/min, 1.2 at most, so the pump is strong enough and must be turned down.
-- Setting the flow: fit a tee in the supply hose just above the tank lid, with a tap on its side branch. The branch goes back into the tank through the 40 mm hole, beside the pump cable, and adds some extra stirring. Fit a second tap on the hose to the planter. With that hose end over a jug at planter height, adjust the taps until 1 litre takes 60 seconds, never less than 50. Check again when the tank is low, and after cleaning. A relay can only switch this pump on and off, see [the controller guide](../controller/README.md#which-pump).
+- Setting the flow: fit a tee in the supply hose just above the tank lid, with a tap on its side branch. The branch goes back into the tank through the 40 mm hole, beside the pump cable, and adds some extra stirring. Fit a second tap on the hose to the planter. With that hose end over a jug at planter height, adjust the taps until 1 litre takes 60 seconds, never less than 50. Check again when the tank is low, and after cleaning. The controller can only switch this pump on and off.
 - The drop is estimated to remove about 20% of the oxygen shortfall on each pass, or about half per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
 
 ## Electrical safety
 
-This is a metal box next to water. Have a qualified electrician check the mains side before it is powered.
+This is a metal box next to water, and the lamp sockets now sit in damp air without being made for it. Have a qualified electrician check the mains side before it is powered.
 
-1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber and the planter. The pump is the one mains part in the water: use it only with this RCD, a drip loop in its cable, and its cable and plug undamaged. Unplug it before putting a hand in the tank.
-2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Joints must fit in the 40 mm above the lamp tray. The holders' backs are open in the listing's style of base, so put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, and keep the screw tips clear of the wiring. Do not use a holder that has no voltage marking.
-3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
-4. Unplug before removing the fascia.
-5. Fit two thermal cutouts in the lamp compartment: a normally closed one in the controller's 12 V lamp relay loop, and a one-shot or manual-reset one in the mains feed. LED bulbs are commonly rated for 40 °C surroundings, so keep the compartment below that.
+1. Plug the controller into a 30 mA residual-current adapter at the wall. The pump and humidifier plug into the controller. The adapter is essential, not optional: test it every month. Mains is present in two places, the lamps and the pump. Everything else in the chamber and planter is 12 V or less. Use the pump only with a drip loop in its cable, and its cable and plug undamaged. Unplug it before putting a hand in the tank.
+2. Keep the lamp wiring dry and closed.
+   - Make every joint above the lamp tray in a sealed box (IP65) or gel-filled connector, at most 40 mm high, with strain relief.
+   - The holders' backs are open in the listing's style of base. Put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, keep the screw tips clear of the wiring, and seal around the base with neutral-cure silicone.
+   - Fit a bulb or a blanking cap in every powered socket. Do not connect a group that has empty, open sockets.
+   - Do not use a holder that has no voltage marking.
+   - Never spray plants with the lamps powered.
+   - Look for rust, green deposits or brown marks in the sockets every month at first.
+3. Earth every metal panel and the BROR frame, including the lamp tray above the plants, with a separate bonding wire to the earth bolt on the left side of the controller box. The earth core of the lamp cable goes to the lamp tray. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
+4. Unplug the controller at the wall before changing a bulb, wiping near the lamps or removing the fascia.
+5. Protect against overheating twice. The chamber should stay far below these limits, so they only act on a fault. Both are still worth fitting.
+   - First, a normally closed thermostat of about 50 °C on the controller's LAMP CUTOUT plug, mounted under the lamp tray. It drops all four lamp relays.
+   - Second, a one-shot 250 V thermal fuse of about 72 to 77 °C in **each of the four lamp lives**, above the lamp tray and before the first holder. Crimp them, because soldering can trip them, and sleeve them. One fuse in a single live would leave the other groups on. Put them in the sealed joint box.
+   - The temperatures are a design choice, not tested.
 6. Ordinary sandwich panel has a combustible polyethylene core. Ask for a fire-retardant (FR) core.
-7. Cables entering from below or behind need a drip loop. Rubber grommet every hole.
+7. The lamp cable is seven-core flexible, 1 mm²: four lives, one neutral, one earth, one unused. Insulate both ends of the unused core. The controller's 4 A slow main fuse protects it.
+8. Cables entering from below or behind need a drip loop. Rubber grommet and seal every hole.
+
+**What remains.** Moisture can still get into the sockets and corrode them, or leak current to the earthed metal. If that happens, the residual-current device cuts everything, **including the pump**, and roots in a thin film dry out within hours. Check the screen daily. If it trips repeatedly, replace the holders with sealed E27 ones (IP65 with a rubber skirt), which fixes this without a window. No water or insulation test has been done.
 
 ## Cutting and folding
 
-- [Panels.pdf](Panels.pdf) shows every part. [dxf](dxf) has one file per part and two nested layouts: one 3050 × 1500 sheet, or two 2440 × 1220 sheets. 18 panels, 3.3 m², about 12.5 kg.
+- [Panels.pdf](Panels.pdf) shows every part. [dxf](dxf) has one file per part and two nested layouts: one 3050 × 1500 sheet, or two 2440 × 1220 sheets. 14 panels, 3.2 m², about 12.2 kg.
 - Layers: `CUT` outline, `HOLES`, `V_GROOVE_90` groove centre lines, `TEXT` not cut. All parts are drawn from the groove face, which becomes the inside.
 - V-groove: 90° cutter with a flat tip of about 2 mm, leaving the outer skin plus about 0.3 mm of core. All folds are 90°.
 - Fold lines sit at the outside size. **Fold a 100 mm test strip first** and compare its outside size with the drawing, because the exact allowance depends on the cutter and panel.
@@ -137,10 +167,9 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 
 1. Drill the chamber shelf. Leave the shelf above off.
 2. Set the floor tray, seal its corners, then seal the chute flange and hose grommet.
-3. Rivet the walls to the back, then the rails, ledges and centre bar. Seal the joints below the window.
-4. Lay the two window sheets on foam tape. Use a 3 mm strip on the centre bar.
-5. Place the planter part by part through the 710 mm opening.
-6. Wire and earth the lamp tray, slide it in, fit the fascia and top cap, then the upper shelf. Anchor the BROR to the wall.
+3. Rivet the walls to the back, then the lamp rails and the front rail. Seal the wall joints. Fit the mixing fan.
+4. Place the planter part by part through the 710 mm opening.
+5. Wire and earth the lamp tray, slide it in, fit the fascia with foam along its edges, then the foam-lined top cap and the upper shelf. Anchor the BROR to the wall.
 
 ## Checks
 
@@ -157,6 +186,6 @@ The planter STEP is an input. The last number lifts it so its saddles stand on t
 - **v4** does not fit: its Saddle 1 hits the chute flange.
 - Each panel's solid volume matches its flat pattern.
 
-Two other sets of sizes were modelled earlier with v5, with no collisions: hooks 195, posts 48, holders 86 × 60 and a 220 mm tall tank; and hooks 205, posts 35, holders 70 × 40 and a 330 mm deep tank.
+Two other sets of sizes were modelled with v5 before the window was removed, with no collisions: hooks 195, posts 48, holders 86 × 60 and a 220 mm tall tank; and hooks 205, posts 35, holders 70 × 40 and a 330 mm deep tank.
 
 Fold strength, sealing, airflow, light level and temperatures have not been tested.

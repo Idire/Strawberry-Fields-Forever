@@ -5,7 +5,7 @@ from panels import *
 out = Path(sys.argv[1]).resolve(); step = sys.argv[2] if len(sys.argv) > 2 else None
 dz = float(sys.argv[3]) if step else 0
 P = build()
-CLEAR, STEEL, WHITE, TANK = '#CFE6EE', '#2B2B2B', '#F4F1E6', '#3C3F41'
+STEEL, TANK = '#2B2B2B', '#3C3F41'
 with sc.headless() as d:
     C = d.cmd
     def bx(n, lo, hi, op=None, col=None):
@@ -24,8 +24,8 @@ with sc.headless() as d:
         for x, y, w, l in p.slots:
             bx(p.name, *p.bbox(x-w/2, x+w/2, y-(l-w)/2, y+(l-w)/2, -1, T+1), op='cut')
             for e in (-1, 1): cy(p.name, p.world(x, y+e*(l-w)/2, -1), w, T+2, p.n, op='cut')
-    # window, two sheets
-    bx('Window left', [11.5, 13, Z_WIN], [419.5, 377, Z_WIN+3], col=CLEAR); bx('Window right', [420.5, 13, Z_WIN], [828.5, 377, Z_WIN+3], col=CLEAR)
+    # 120 mm mixing fan on 20 mm spacers inside the right wall, blowing left across the bulbs
+    zf = (Z_RAIL+3+Z_TRAY)/2; bx('Mixing fan', [784, 135, zf-60], [809, 255, zf+60], col='#2B2B2B')
     # printed chute: flange on the tray, oval tube through the shelf
     x, y, c = CHUTE
     def oval(n, w, z, h, op=None, col=None):
@@ -39,8 +39,8 @@ with sc.headless() as d:
     cy('Pump', [TANK_X+TANK_W-120, TANK_Y, 4-TANK_BAY], 50, 45, col='#679787')
     cy('Supply hose', [HOSE[0], HOSE[1], 60-TANK_BAY], 16, 120+TANK_BAY, col='#679787')
     bx('Humidifier envelope', [600, 95, -TANK_BAY], [800, 295, 300-TANK_BAY], col='#B9C7C5')
-    bx('Mains box envelope', [120, 90, BAY], [500, 340, BAY+130], col='#B9C7C5')
-    bx('Controller envelope', [610, 60, BAY], [810, 210, BAY+70], col='#679787')
+    # controller revision 2: one closed box, lid forward, 120 kept free on its left for plugs and 60 on its right
+    bx('Controller', [270, 40, BAY], [570, 160, BAY+220], col='#679787')
     # BROR, simplified from measurements of IKEA's 3D models: angle posts, shelves
     # with a rim and one crossbar in the middle. Hook tips reach about 4 past the post skin.
     for i, (px, sx) in enumerate(((-5, 1), (845, -1))):
@@ -61,7 +61,7 @@ with sc.headless() as d:
         cy(n, [xx, yy, Z_TRAY-SOCKET_H-BULB_OUT], 60, BULB_OUT+SOCKET_H, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])
         cy(n, [xx, yy, Z_TRAY-25], SOCKET_D, 25, op='join')
     own = [b['name'] for b in d.measure(summary=True)['bodies']]
-    for k, v in cols.items(): C.appearance.assign(bodies=v, color=k, **({'opacity': .35} if k == CLEAR else {}))
+    for k, v in cols.items(): C.appearance.assign(bodies=v, color=k)
     plant = []
     if step:
         C.file.insert_step(path=str(Path(step).resolve()), translate=[0, 0, 0])
@@ -83,6 +83,6 @@ with sc.headless() as d:
     C.file.export(path=str(out/'Drain-chute.stl'), format='stl', bodies=['Drain chute'])
     cam = lambda y, p, D, t: dict(fov=0, yaw=y, pitch=p, distance=D, target=t)
     kw = dict(width=1300, height=1300, grid=False, axes=False)
-    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 1900, [420, 195, 120]), **kw)
+    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 2150, [420, 195, 210]), **kw)
     C.browser.visibility(visible=False, items=['Door', 'Lamp fascia', 'Tank lid', 'Post 1', 'Post 3'])
-    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 1900, [420, 195, 120]), **kw)
+    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 2150, [420, 195, 210]), **kw)
