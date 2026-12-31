@@ -22,7 +22,7 @@ IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 
 ## Layout
 
 - **Floor tray** (30 mm lips) is the lowest and outermost part. Walls stand inside it, so condensation and spills run into the tray and down the oval drain chute to the tank. If the planter drain blocks, its water follows the same route.
-- **Chamber:** 819 × 368 mm inside. There is about 410 mm between the top of the planter and the window.
+- **Chamber:** 819 × 368 mm inside. There is about 400 mm between the top of the planter and the window.
 - **Clear window** (3 mm acrylic, two sheets of 408 × 364) separates the damp chamber from the lamps.
 - **Lamp compartment:** 20 positions on a tray that slides out of the front once the fascia and tray are released. A 120 mm fan on the left pulls room air across the lamps from the matching hole on the right.
 - **Door:** one folded leaf. Use lift-off hinges on the left, magnetic catches on the right, and foam seal (3 mm on the side frames, 6 mm on the front window rail). Its long bottom fold drips into the floor tray. Plug the small corner notches with foam.
@@ -105,6 +105,10 @@ python enclosure/src/flats.py enclosure
 python enclosure/src/model.py enclosure v4/Strawberry-v4.step 18
 ```
 
-Last run: 53 bodies plus the v4 planter, all solids closed, every pair checked, and each panel's volume matched its flat pattern. The only collision is v4's Saddle 1 with the chute flange. v5 is moving that saddle. The offset 18 puts v4's lowest point on the floor tray.
+The planter STEP is an input. The last number lifts it so its saddles stand on the floor tray: 18 for v4, 22 for v5. The pictures show v5.
+
+- **v5** (`v5/Strawberry-v5.step`, commit 09d654a): no collisions, every pair checked, all solids closed.
+- **v4:** one collision, Saddle 1 with the chute flange. Use v5.
+- Each panel's solid volume matches its flat pattern.
 
 Fold strength, sealing, airflow, light level and temperatures have not been tested.
