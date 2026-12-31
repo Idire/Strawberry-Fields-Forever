@@ -14,21 +14,29 @@ Type these into the block at the top of `src/panels.py`, then rerun the two scri
 
 | Name | Estimate | What to measure | Basis | It changes |
 |---|---:|---|---|---|
-| `HOOK` | 200 | Hook spacing up the BROR post | IKEA product photo | Box height, chute length |
-| `POST` | 40 | Width of a front post, seen from the front | IKEA lists 4 cm depth | Door, fascia, front frame, lamp tray |
+| `HOOK` | 200 | Hook spacing up the BROR post | **IKEA 3D model** | Box height, chute length |
+| `POST` | 43 | Width of a front post, seen from the front | **IKEA 3D model**, 40 leg plus hook bosses | Door, fascia, front frame, lamp tray |
 | `SOCKET_D` | 80 | Lamp holder base diameter, 88 at most | Listing photo, against the E27 thread | Lamp spacing check |
 | `SOCKET_H` | 50 | Lamp holder height | Typical size | Lamp compartment height |
 | `SCREW_PITCH` | 54 | Between the holder's two screw holes | Listing photo | Lamp tray slots, which allow ±8 |
 | `BULB_L` | 107 | LED bulb length | 8 W A60 datasheet | Lamp compartment height |
 | `TANK_W`, `TANK_D`, `TANK_H` | 400, 300, 320 | Outside of the tank | Common 30 L Euro box | Tank lid, chute length |
 
-Also check by eye:
+The owner confirmed that the lamp holders are valid. Their sizes are still estimates.
 
-- The shelf top is flat, 840 × 390 mm, and the shelf edge is 50 mm deep.
-- Hook heads leave 6 mm beside the box, and the chute hole misses the side beam and folding crossbars under the shelf.
-- The lamp holders are marked for at least 250 V. The listing shows no rating.
+### BROR sizes
 
-IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. Its assembly drawings show angle posts with fixed hooks. Scaled from IKEA's product photo, the hooks are about 200 mm apart. That gives 750 mm clear with the shelves 800 apart, and 550 mm with them 600 apart. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
+Measured on 31 December 2026 from the 3D viewer on IKEA's pages for the 190 cm post (103.332.87) and the 84 × 39 cm shelf (803.332.84). The models are IKEA's and are not stored here.
+
+| Feature | Size |
+|---|---|
+| Post | angle, about 40 mm legs, 42.7 mm over the hook bosses, 1900 mm high |
+| Hook rows | ten, every 200 mm |
+| Hook tips | under 6 mm in from the outside of the post, so the box clears them by about 3 mm |
+| Shelf | 842.6 × 391.4 mm, 51.6 mm deep at the edge, flat top |
+| Under the shelf | one crossbar at mid-width, X 415 to 424. Nothing crosses the drain or hose openings |
+
+With 800 mm between shelves the chamber has 748 mm clear, and with 600 mm below it the tank has 548 mm. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. The shelf is rated 95 kg. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
 
 ## Layout
 
@@ -106,7 +114,7 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 2. Set the floor tray, seal its corners, then seal the chute flange and hose grommet.
 3. Rivet the walls to the back, then the rails, ledges and centre bar. Seal the joints below the window.
 4. Lay the two window sheets on foam tape. Use a 3 mm strip on the centre bar.
-5. Place the planter part by part through the 716 mm opening.
+5. Place the planter part by part through the 710 mm opening.
 6. Wire and earth the lamp tray, slide it in, fit the fascia and top cap, then the upper shelf. Anchor the BROR to the wall.
 
 ## Checks
@@ -124,6 +132,6 @@ The planter STEP is an input. The last number lifts it so its saddles stand on t
 - **v4** does not fit: its Saddle 1 hits the chute flange.
 - Each panel's solid volume matches its flat pattern.
 
-Two other sets of sizes were also modelled with v5, with no collisions: hooks 195, posts 48, holders 86 × 60 and a 220 mm tall tank; and hooks 205, posts 35, holders 70 × 40 and a 330 mm deep tank.
+Two other sets of sizes were modelled earlier with v5, with no collisions: hooks 195, posts 48, holders 86 × 60 and a 220 mm tall tank; and hooks 205, posts 35, holders 70 × 40 and a 330 mm deep tank.
 
 Fold strength, sealing, airflow, light level and temperatures have not been tested.
