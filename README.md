@@ -11,6 +11,7 @@ A two-level, recirculating strawberry planter for one shelf of an 84 × 39 cm IK
 - Edit [the SolidCraft model](v5/Strawberry-v5.sc) or rebuild from [the generator](src/design.py). The [STEP assembly](v5/Strawberry-v5.step) is for interchange.
 - Slice the four plates **or** the 23 individual STLs in [Print](v5/Print). Units are mm. The assembled export.3mf is the packing input. It has no foam inserts and is unsuitable as a single print.
 - See [the BROR enclosure](enclosure/README.md) for the box, tank, lamps and panel files. Its sizes are estimates until measured, so do not cut panels yet.
+- See [the grow controller](controller/README.md) for the 12 V control board, its JLCPCB order files and starter firmware. It has not been built yet.
 - For agent work read [AGENTS.md](AGENTS.md). [v4](v4) is the unchanged baseline. Its generator is `src/` at commit `62de7bf`. Do not mix v4 and v5 printed parts, except the three shades, which are identical.
 
 ## Reproduce the release
