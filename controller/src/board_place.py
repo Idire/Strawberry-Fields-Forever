@@ -6,10 +6,10 @@ import layout as L
 KDIR, VENDOR, WORK = sys.argv[1:4]
 mm = pn.FromMM; V = lambda x, y: pn.VECTOR2I(mm(x), mm(y)); STDL = "/usr/share/kicad/footprints/"
 lib = f"{KDIR}/sff.pretty"; shutil.rmtree(lib, ignore_errors=True); os.makedirs(lib)
-OWN = {"KF128-7.5-2P": "CONN-TH_P7.50_KF128-7.5-2P", "KF2EDGR-3.5-3P": "CONN-TH_3P-P3.50_KF2EDGR-3.5-3P", "KF2EDGR-3.5-4P": "CONN-TH_4P-P3.50_KF2EDGR-3.5-4P",
+OWN = {"KF128-7.5-2P": "CONN-TH_P7.50_KF128-7.5-2P", "KF2EDGR-3.5-4P": "CONN-TH_4P-P3.50_KF2EDGR-3.5-4P",
        "G5NB-1A-E": "RELAY-TH_G5NB-1A-E-DCXX", "HLK-20M12": "PWRM-TH_HLK-20MXX", "BLX-A": "FUSE-TH_BLX-A-B", "MOV_10D561K": "RES-TH_L13.0-W6.0-P7.50-D0.9-S6.00",
-       "NTC_10D-9": "RES-TH_L11.0-W5.5-P7.50-D0.8-S4.70", "IRM-H638T": "SENSOR-SMD_IRM-H638T-TR2-TL",
-       "IND_7.3x6.6": "IND-SMD_L7.3-W6.6_MHCI06030", "BUZZER_9.6x9.6": "BUZ-SMD_L9.6-W9.6-LS10.0-R"}
+       "NTC_10D-9": "RES-TH_L11.0-W5.5-P7.50-D0.8-S4.70",
+       "IND_7.3x6.6": "IND-SMD_L7.3-W6.6_MHCI06030"}
 for new, old in OWN.items():
     t = open(f"{VENDOR}/{old}.kicad_mod").read().replace(f'(footprint "{old}"', f'(footprint "{new}"', 1)
     t = re.sub(r'\t\(fp_text user "[%$][^"]*".*?\n\t\)\n', "", t, flags=re.S)

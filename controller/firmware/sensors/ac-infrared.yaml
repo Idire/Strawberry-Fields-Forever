@@ -1,4 +1,4 @@
-# Portable air conditioner by infrared, with a stick-on emitter cable in the IR socket. Needs air-sht30.yaml.
+# Portable air conditioner by infrared, with a stick-on emitter cable on the IR EMITTER plug (red or tip to 5V, the other wire to IR-). Needs air-sht30.yaml.
 # 1. Unplug the unit from the mains, open it and power it from USB.
 # 2. Point the remote at the small black receiver (IR RX), press "on, cool, 18 degrees", and copy the "raw" code from the log below.
 # 3. Do the same for "off". If the log shows a coolix or midea code, ESPHome's coolix or midea_ir climate is better.
