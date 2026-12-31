@@ -1,5 +1,5 @@
 # Water temperature: a second waterproof DS18B20 on the TEMP plug, sharing the three wires with the lamp probe.
-# With two probes both need an address. Copy them from the log, here and for "Lamp compartment" in grow-controller.yaml.
+# With two probes both need an address. Copy them from the log, here and for "Air at the lamps" in grow-controller.yaml.
 sensor:
   - platform: dallas_temp
     id: water_temp

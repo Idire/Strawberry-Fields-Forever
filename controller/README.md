@@ -15,7 +15,7 @@ The upper part of this board carries 230 V, and the pump puts mains in the water
 - **Unplug the box before opening it.** The switch is not enough.
 - **Never have USB and mains connected with the lid off.** Flash and set up the firmware with the box unplugged, powered from USB.
 - **Unplug the pump before putting a hand in the water.**
-- Feed the box through a 30 mA residual-current adapter at the wall, as well as the home's own. Press its test button every month. Choose one that stays on after a power cut. Many portable ones trip at every power cut, and then the pump stays off until someone resets it.
+- Feed the box through a 30 mA residual-current adapter at the wall, as well as the home's own. Press its test button every month. The lamp sockets now share the humid air with the plants, and one damp socket can trip it, which also stops the pump. If it trips, unplug the box and dry the sockets before resetting it. Choose one that stays on after a power cut. Many portable ones trip at every power cut, and then the pump stays off until someone resets it.
 
 **You can do** the 12 V side, the sensors, the screen and the firmware. **A qualified electrician should do or check**, before the first plug-in:
 
@@ -43,7 +43,7 @@ Portable units are controlled by imitating their remote. The board has a socket 
 
 If it has a remote, it should work. If it has only push buttons and no remote, this box cannot control it. If it has turning knobs that stay in place, a 16 A Wi-Fi plug can switch it, with at least 5 minutes between starts.
 
-To learn a remote, follow the steps at the top of [ac-infrared.yaml](firmware/sensors/ac-infrared.yaml). The controller cannot see whether the air conditioner obeyed, so watch the air temperature.
+To learn a remote, follow the steps at the top of [ac-infrared.yaml](firmware/sensors/ac-infrared.yaml). It cools to 18 °C while the lamps are off. While they are on, it only starts above 32 °C, because their heat warms the plants. The controller cannot see whether the air conditioner obeyed, so watch the air temperature.
 
 ## Sensors to buy later
 
@@ -52,7 +52,7 @@ Plug the sensor in, remove the `#` from its line in [grow-controller.yaml](firmw
 | Measures | Buy | Plug | Price |
 |---|---|---|---:|
 | Air humidity and temperature. Also runs the humidifier | [SHT30 mesh probe, Adafruit 4099](https://www.adafruit.com/product/4099) | I2C | $24.95 |
-| Lamp and water temperature (two probes) | [DS18B20 waterproof](https://www.adafruit.com/product/381) | TEMP | not checked |
+| Air at the lamps, and water temperature (two probes) | [DS18B20 waterproof](https://www.adafruit.com/product/381) | TEMP | not checked |
 | pH | [DFRobot SEN0169-V2](https://www.dfrobot.com/product-2069.html) | PH | $64.90 |
 | Isolator for the pH probe. **Needed if you also fit EC** | [DFRobot DFR0504](https://www.dfrobot.com/product-1621.html) | between the pH kit and PH | $19.90 |
 | Salinity (EC), 0 to 2.2 mS/cm | [DFRobot SEN0451](https://dfrobot.com/product-2565.html) | EC | $199.00 |
@@ -80,9 +80,9 @@ Plug the sensor in, remove the `#` from its line in [grow-controller.yaml](firmw
 | RS485 ×2 | 12V, G, A, B | Industrial sensors |
 | TEMP | 3V3, DQ, G | All DS18B20 probes together |
 | TANK, FLOOR | LVL, G and LEAK, G | Float switch and leak wires |
-| LAMP CUTOUT | OUT, BACK, G | Normally closed thermostat between OUT and BACK. **Fit a wire link if you have none, or the lamps cannot turn on** |
+| LAMP CUTOUT | OUT, BACK, G | Normally closed thermostat of about 50 °C under the lamp tray, between OUT and BACK. **Fit a wire link if you have none, or the lamps cannot turn on** |
 | DOSING | 12V, 1−, 2− | Two 12 V dosing pumps. Each stops by itself after 5 s |
-| FANS | 12V, LAMP−, AIR−, MIX− | Three 12 V fans |
+| FANS | 12V, LAMP−, AIR−, MIX− | MIX: stirring fan in the chamber, always on, keeps the lamp sockets drier. AIR: fresh air fan, runs with the lamps. LAMP: spare, follows the lamps |
 
 The box's own 12 V supply gives 1.6 A in total.
 
@@ -132,7 +132,7 @@ Lamp cable: seven-core flexible, 1 mm². Four lives, one neutral, one earth, one
 | Seven-core 1 mm² cable, M20 gland, 1 mm² wire, ferrules, lever connectors, M4 earth bolt with toothed washers | |
 | Nylon M3 spacers and screws | |
 | Infrared emitter on a 3.5 mm cable | Only for the air conditioner |
-| Normally closed thermostat, DS18B20, float switch | Lamp compartment and tank |
+| Normally closed thermostat, DS18B20, float switch | Lamp tray, top of the chamber and tank |
 
 ## Ordering from JLCPCB
 
@@ -164,6 +164,10 @@ In the preview, check that:
 ## Controls
 
 The screen shows the time, temperatures and state. − and + add or remove one lamp group, in the order 1, 4, 2, 3. Fit your first ten bulbs in groups 1 and 4. One button returns the lights to the schedule and one starts or stops the pump. The same controls and the settings are on a web page on your phone.
+
+- If the air at the lamps passes 45 °C, all lamps turn off and the box beeps. They stay off until you turn them on.
+- With the SHT30 probe, one lamp group turns off above 30 °C and returns 2 °C lower. You can change the limit.
+- With the same probe, the humidifier runs only while the lamps are on, because condensation on the sockets is most likely in the dark.
 
 ## What was checked
 
