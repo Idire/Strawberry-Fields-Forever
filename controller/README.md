@@ -77,7 +77,7 @@ The unfitted 2 × 4 header at the left carries 12 V, 5 V, 3.3 V, ground, I2C and
 
 ## Controls
 
-The LIGHTS button adds one lamp group per press, then turns all off. BACK returns the lights to their schedule. Pushing the knob starts or stops the pump. Turning it sets the speed of a 12 V pump and does nothing with a 230 V one. The same controls are on a web page on your phone. The starter firmware stops the pump and beeps when the tank is low or the floor is wet.
+The LIGHTS button adds one lamp group per press, in the order 1, 4, 2, 3, then turns all off. The schedule starts with two groups, so if you buy only ten bulbs, fit them in groups 1 and 4. BACK returns the lights to their schedule. Pushing the knob starts or stops the pump. Turning it sets the speed of a 12 V pump and does nothing with a 230 V one. The same controls are on a web page on your phone. The starter firmware stops the pump and beeps when the tank is low or the floor is wet.
 
 The firmware is an [ESPHome](https://esphome.io) configuration. It compiles with ESPHome 2026.12.3 and fills 28% of its flash space. It has not been run on a board. Copy `secrets.example.yaml` to `secrets.yaml`, fill it in, and flash over USB-C.
 
