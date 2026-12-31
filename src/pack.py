@@ -7,6 +7,8 @@ for n,b in tr.load('export.3mf',force='scene').geometry.items():
  if n.startswith('Saddle'):
   b.apply_transform(tr.transformations.rotation_matrix(math.pi/2,[0,1,0]))
   b.apply_transform(tr.transformations.rotation_matrix(math.pi/2,[0,0,1]))
+ if n.endswith('guard'):b.apply_transform(tr.transformations.rotation_matrix(math.pi,[1,0,0]))
+ if n=='Overflow tail' or n=='Drain tail':b.apply_transform(tr.transformations.rotation_matrix(math.pi,[1,0,0]))
  b.apply_translation(-b.bounds[0]);b.vertices=np.round(b.vertices,6)
  D[n]=b
  dest=p/(n.replace(' ','-')+'.stl');b.export(dest);assert tr.load(dest).is_volume
@@ -27,6 +29,6 @@ def place(i,rows,gap):
  assert all(b.is_volume for b in t.geometry.values()) and len(t.geometry)==len(g.geometry)
 place(1,[['Root turn'],['Source shade'],['Drop shade'],['Saddle 3']],12)
 place(2,[['Drain tray'],['Upper root tray'],['Turn shade'],['Saddle 4']],12)
-place(3,[['Turn deck'],[n for n in D if n.startswith('Basket')]],15)
+place(3,[['Turn deck'],[n for n in D if n.startswith('Basket')],['Drain tail','Overflow tail','Drain guard','Overflow guard']],15)
 place(4,[['Source deck'],['Drop deck'],['Saddle 1'],['Saddle 2']],15)
-assert len(set(seen))==len(D)==19
+assert len(set(seen))==len(D)==23
