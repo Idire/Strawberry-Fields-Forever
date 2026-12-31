@@ -19,6 +19,7 @@ def via(n, x, y):
     v = pn.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(mm(.6)); v.SetDrill(mm(.3)); v.SetNet(code[n]); b.Add(v)
 
 
+WIDEVIA = []
 for n, l, w, p in L.TRK: track(n, l, w, p)
 for n, l, w, p in R["tracks"]: track(n, l, w, p)
 for v in L.VIA + [tuple(v) for v in R["vias"]]: via(*v)
@@ -33,10 +34,9 @@ def zone(net, layer, pts, prio, clr=.2, solid=False, name=""):
     z.SetZoneName(name or net); b.Add(z)
 
 
-full = L.box(.4, .4, 99.6, 99.6)
-for l in (pn.F_Cu, pn.In1_Cu, pn.B_Cu): zone("GND", l, full, 0)
-zone("+3V3", pn.In2_Cu, L.box(.4, .4, 99.6, 61.2), 0)
-for i, (n, p) in enumerate(L.IN2): zone(n, pn.In2_Cu, p, 1 + i, .25, n != "+12V" and False)
+for l in (pn.F_Cu, pn.In1_Cu, pn.B_Cu): zone("GND", l, L.LV, 0)
+zone("+3V3", pn.In2_Cu, L.V33, 0)
+for i, (n, p) in enumerate(L.IN2): zone(n, pn.In2_Cu, p, 1 + i, .25)
 for i, (n, p) in enumerate(L.FPOLY): zone(n, pn.F_Cu, p, 10 + i, .2, True, f"{n} top {i}")
 k = pn.ZONE(b); k.SetIsRuleArea(True); k.SetLayerSet(pn.LSET.AllCuMask(4)); o = k.Outline(); o.NewOutline()
 for p in L.KEEPOUT: o.Append(V(*p))
@@ -56,23 +56,43 @@ def text(s, x, y, h=.9, layer=pn.F_SilkS, rot=0, just=0, w=None):
     b.Add(t)
 
 
-TOP = [("-", "+IR"), ("G", "1W"), ("G", "5V"), ("G", "DI1"), ("G", "DI2"), ("G", "DI3"), ("G", "LEAK"), ("G", "AI1"), ("G", "AI2"), ("G", "12V"), ("B", "A"), ("CUT", "OUT")]
-for x, s, (a, c) in zip(L.CX, L.LABEL_OUT, TOP):
-    text(f"+{s}-", x, 91.6, .85)
-    text(a, x - 1.75, 8.6, .9); text(c, x + 1.6, 8.6, .9)
-    text("+12V", x - 1.75, 94.3, .9, pn.B_SilkS, 90, 1); text(s, x + 1.75, 94.3, .9, pn.B_SilkS, 90, 1)
-    text({"-": "IR-", "G": "GND"}.get(a, a), x - 1.75, 5.7, .9, pn.B_SilkS, 90, -1); text({"+IR": "IR+"}.get(c, c), x + 1.75, 5.7, .9, pn.B_SilkS, 90, -1)
-text("12 V IN", 96, 62.1, .9); text("GND", 96, 63.6, .9); text("+12V", 95.2, 72.4, .9)
-text("LIGHTS", 36, 64.7, 1); text("BACK", 74, 64.7, 1)
-text("I2C", 96.5, 81.8, .9); text("USB", 3.6, 60, 1); text("ON", 5, 64.3, .9)
-text("DISPLAY: MSP2806 / MSP2807", 45, 21.5, 1.2)
-text("12 V DC ONLY - NO MAINS ON THIS BOARD", 48, 24.2, 1.2)
-text("Strawberry grow controller  rev 1", 47, 27, 1.2)
-text("JLCJLCJLCJLC", 47, 30, 1)
-text("Strawberry grow controller  rev 1", 50, 30, 2, pn.B_SilkS); text("12 V DC only. No mains on this board.", 50, 34, 1.6, pn.B_SilkS)
-text("Outputs: 2 A each, 5 A total. Load goes between +12V and the named pin.", 50, 37.5, 1.1, pn.B_SilkS)
-text("CUTOUT: normally closed thermostat, or a wire link.", 50, 40, 1.1, pn.B_SilkS)
-for (x, y), s in (((3.4, 79), "12V"), ((3.4, 81.54), "3V3"), ((3.4, 84.08), "SDA"), ((3.4, 86.62), "X0")): text(s, x, y - 1.25, .6, pn.B_SilkS)
+def line(pts, layer=pn.F_SilkS, w=.25):
+    for p, q in zip(pts, pts[1:]):
+        g = pn.PCB_SHAPE(b, pn.SHAPE_T_SEGMENT); g.SetStart(V(*p)); g.SetEnd(V(*q)); g.SetLayer(layer); g.SetWidth(mm(w)); b.Add(g)
+
+
+MB = [(.5, 40), (117, 40), (117, 76), (L.W - .5, 76)]            # line between the two halves
+for l in (pn.F_SilkS, pn.B_SilkS): line(MB, l, .4)
+for t, (a, c, s) in {"J_L12": ("LAMP1", "LAMP2", ""), "J_L34": ("LAMP3", "LAMP4", ""), "J_LN": ("N", "N", ""), "J_PU": ("L", "N", "PUMP"),
+                     "J_HU": ("L", "N", "HUMIDIFIER"), "J_SP": ("L", "N", "SPARE"), "J_IN": ("L", "N", "MAINS IN")}.items():
+    x = L.XT[t]
+    text(a, x - 3.75, 12.6, 1.1); text(c, x + 3.75, 12.6, 1.1)
+    if s: text(s, x, 14.4, 1.1)
+text("LAMPS", 49, 14.4, 1.1)
+text("T4A 250V  MAIN FUSE", 124, 23.6, 1.2, w=.2); text("T2A 250V  SUPPLY FUSE", 124, 33.6, 1.1)
+text("DANGER: 230 V AC. UNPLUG BEFORE OPENING.", 58, 42, 1.7, w=.3); text("DANGER: 230 V AC. UNPLUG BEFORE OPENING.", 58, 30, 2.2, pn.B_SilkS, w=.35)
+for i, n in enumerate(("LAMP1", "LAMP2", "LAMP3", "LAMP4", "PUMP", "HUMID", "SPARE")): text(n, L.XR[i], 57.4, 1)
+text("SAFETY-ISOLATED 12 V SIDE", 58, 46, 2, pn.B_SilkS)
+PIN = {"J_I2C": ("3V3", "G", "SDA", "SCL"), "J_RS1": ("12V", "G", "A", "B"), "J_RS2": ("12V", "G", "A", "B"), "J_OW": ("3V3", "DQ", "G"), "J_LVL": ("LVL", "G", "LEAK", "G"),
+       "J_CUT": ("OUT", "BACK", "G"), "J_AUX": ("12V", "1-", "2-"), "J_FAN": ("12V", "LAMP-", "AIR-", "MIX-")}
+NAME = {"J_I2C": "I2C", "J_RS1": "RS485", "J_RS2": "RS485", "J_OW": "TEMP 1-WIRE", "J_LVL": "TANK    FLOOR", "J_CUT": "LAMP CUTOUT", "J_AUX": "DOSING", "J_FAN": "FANS"}
+for t, ps in PIN.items():
+    x = L.at[t][0]
+    for k, q in enumerate(ps):
+        px = x + 3.5 * (k - (len(ps) - 1) / 2)
+        text(q, px, 116.1, .8); text(q, px, 114.6, .9, pn.B_SilkS, 90, 1)
+    text(NAME[t], x, 122.2, 1.1); text(NAME[t], x, 122.2, 1.1, pn.B_SilkS)
+for t, s, h in (("J_PH", "PH", 1.2), ("J_EC", "EC", 1.2)):
+    x = L.at[t][0]; text(s, x, 116.6, 1); text("G 5V S", x, 122.6, .8); text(s, x, 116.2, 1.2, pn.B_SilkS)
+text("IR", 11.2, 110.6, 1); text("I2C", 21, 118, 1); text("0V-EARTH", 151, 93.3, 1); text("ON", 84, 108.4, .9); text("IR RX", 107, 95.4, .9)
+text("USB THIS END  >", 60, 74.4, 1.1); text("ESP32-S3-DevKitC-1", 44, 77, 1.4); text("ANTENNA", 24.5, 74.5, 1)
+text("lower row: use the one that fits", 44, 88.2, 1)
+text("SCREEN  (MSP2807, 14-wire cable)", 50, 99, 1.1); text("VCC", 33.5, 93.6, .8); text("IRQ", 66.5, 93.6, .8)
+text("Strawberry grow controller  rev 2", 50, 102.3, 1.5); text("JLCJLCJLCJLC", 30, 105.5, 1)
+text("Strawberry grow controller  rev 2", 60, 72, 2.2, pn.B_SilkS)
+text("LAMP CUTOUT: normally closed thermostat between OUT and BACK, or a wire link.", 60, 92, 1.3, pn.B_SilkS)
+text("12 V outputs: load between 12V and the named pin. 1.6 A in total for the whole unit.", 60, 95, 1.3, pn.B_SilkS)
+
 # name nets exactly as the schematic does
 import re
 NL = open(f"{WORK}/net.net").read(); want = {}

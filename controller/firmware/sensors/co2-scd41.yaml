@@ -1,0 +1,5 @@
+# CO2: Sensirion SCD41 board with a Qwiic plug, on the small I2C socket.
+sensor:
+  - platform: scd4x
+    co2: {name: CO2}
+    update_interval: 60s

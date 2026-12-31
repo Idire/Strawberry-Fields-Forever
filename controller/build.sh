@@ -8,7 +8,7 @@ K() { docker run --rm -u root -v "$HERE:/c" -v "$W:/w" kicad/kicad:9.0 sh -c "$1
 for c in $(python3 -c "from parts import parts; print(*sorted({p['lcsc'] for p in parts if p['lcsc']}))"); do
   mkdir -p "$W/ee2/$c"; easyeda2kicad --footprint --lcsc_id "$c" --output "$W/ee2/$c/l" --overwrite >/dev/null
 done
-mkdir -p "$W/old.pretty"; for c in C474892 C5366877 C207842 C96127; do cp "$W/ee2/$c/l.pretty/"*.kicad_mod "$W/old.pretty/"; done
+mkdir -p "$W/old.pretty"; for c in C474954 C441172 C441173 C225714 C465408 C41371862 C113236 C2839611 C91447 C207842 C96127; do cp "$W/ee2/$c/l.pretty/"*.kicad_mod "$W/old.pretty/"; done
 K 'cp /usr/share/kicad/symbols/*.kicad_sym /w/kl/; rm -rf /w/ven.pretty; kicad-cli fp upgrade /w/old.pretty -o /w/ven.pretty'
 python3 "$S/make_schematic.py" "$W/kl" "$HERE/kicad"; python3 "$S/project.py" "$HERE/kicad/controller.kicad_pro"
 K 'cd /c/kicad; kicad-cli sch erc --severity-all --exit-code-violations -o /w/erc.rpt controller.kicad_sch; kicad-cli sch export netlist -o /w/net.net controller.kicad_sch

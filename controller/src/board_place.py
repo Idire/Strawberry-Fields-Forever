@@ -6,16 +6,14 @@ import layout as L
 KDIR, VENDOR, WORK = sys.argv[1:4]
 mm = pn.FromMM; V = lambda x, y: pn.VECTOR2I(mm(x), mm(y)); STDL = "/usr/share/kicad/footprints/"
 lib = f"{KDIR}/sff.pretty"; shutil.rmtree(lib, ignore_errors=True); os.makedirs(lib)
-for new, old in {"KF350-3.5-2P": "CONN-TH_P3.50_KF350-3.5-2P", "ESP32-C6-WROOM-1": "WIRELM-SMD_ESP32-C6-WROOM-1",
-                 "IND_7.3x6.6": "IND-SMD_L7.3-W6.6_MHCI06030", "BUZZER_9.6x9.6": "BUZ-SMD_L9.6-W9.6-LS10.0-R"}.items():
+OWN = {"KF128-7.5-2P": "CONN-TH_P7.50_KF128-7.5-2P", "KF2EDGR-3.5-3P": "CONN-TH_3P-P3.50_KF2EDGR-3.5-3P", "KF2EDGR-3.5-4P": "CONN-TH_4P-P3.50_KF2EDGR-3.5-4P",
+       "G5NB-1A-E": "RELAY-TH_G5NB-1A-E-DCXX", "HLK-20M12": "PWRM-TH_HLK-20MXX", "BLX-A": "FUSE-TH_BLX-A-B", "MOV_10D561K": "RES-TH_L13.0-W6.0-P7.50-D0.9-S6.00",
+       "NTC_10D-9": "RES-TH_L11.0-W5.5-P7.50-D0.8-S4.70", "IRM-H638T": "SENSOR-SMD_IRM-H638T-TR2-TL",
+       "IND_7.3x6.6": "IND-SMD_L7.3-W6.6_MHCI06030", "BUZZER_9.6x9.6": "BUZ-SMD_L9.6-W9.6-LS10.0-R"}
+for new, old in OWN.items():
     t = open(f"{VENDOR}/{old}.kicad_mod").read().replace(f'(footprint "{old}"', f'(footprint "{new}"', 1)
     t = re.sub(r'\t\(fp_text user "[%$][^"]*".*?\n\t\)\n', "", t, flags=re.S)
-    if new.startswith("ESP"): t = re.sub(r'\(pad "(\d+)"', lambda m: f'(pad "{min(int(m[1]), 29)}"', t).replace('(pad ""', '(pad "29"')
-    if new.startswith("ESP"): t = re.sub(r'(thru_hole circle\s*\(at [^)]*\)\s*)\(size [^)]*\)', r'\1(size 0.6 0.6)', t)
-    if new[:2] in ("KF", "ES"):                   # abutting terminals and the module: outline on the fab layer only
-        t = re.sub(r'(\(fp_(?:line|circle|poly|arc)(?:(?!\n\t\)).)*?)"F\.SilkS"', r'\1"F.Fab"', t, flags=re.S)
-    if new.startswith("KF"):
-        t = re.sub(r'(\(pad .*?)\(size [^)]*\)(\s*)\(drill [^)]*\)', r'\1(size 2.2 2.2)\2(drill 1.2)', t, flags=re.S)
+    if new.startswith("KF128"): t = t.replace(" -8.44 ", " -8.30 ").replace("(start -8.44", "(start -8.30").replace("(end -8.44", "(end -8.30")
     open(f"{lib}/{new}.kicad_mod", "w").write(t)
 
 b = pn.NewBoard(f"{WORK}/controller.kicad_pcb") if hasattr(pn, "NewBoard") else pn.BOARD()
@@ -38,10 +36,8 @@ for p in parts:
     fp.SetOrientationDegrees(r); fp.SetPosition(V(0, 0))
     bb = [q.GetPosition() for q in fp.Pads()]
     # place by the middle of the pads for parts whose origin is pin 1
-    if l in ("Connector_PinSocket_2.54mm", "Button_Switch_THT", "Rotary_Encoder"):
-        if l == "Rotary_Encoder": ox, oy = 7.5, 2.5
-        elif l == "Button_Switch_THT": ox, oy = 3.25, 2.25
-        else: ox = sum(q.x for q in bb) / len(bb) / 1e6; oy = sum(q.y for q in bb) / len(bb) / 1e6
+    if l in ("Connector_PinSocket_2.54mm", "Connector_PinHeader_2.54mm") or "S3B-PH" in n:
+        ox = sum(q.x for q in bb) / len(bb) / 1e6; oy = sum(q.y for q in bb) / len(bb) / 1e6
         fp.SetPosition(V(x - ox, y - oy))
     else: fp.SetPosition(V(x, y))
     fp.SetPath(pn.KIID_PATH("/" + uu[p["ref"]]))
@@ -49,15 +45,17 @@ for p in parts:
     for f in fp.GetFields():
         if f.GetName() not in ("Reference",): f.SetVisible(False)
     if p["dnp"]: fp.SetDNP(True)
-    if p["sym"] in ("SolderJumper",): fp.SetExcludedFromBOM(True); fp.SetExcludedFromPosFiles(True)
+    if p["tag"] == "J_M1W":                       # alternative to J_M1, 2.54 mm away
+        for g in list(fp.GraphicalItems()):
+            if g.GetLayer() == pn.F_CrtYd: fp.Remove(g)
+    if p["sym"] == "PE": fp.SetExcludedFromBOM(True); fp.SetExcludedFromPosFiles(True)
     for q in fp.Pads():
         num = q.GetNumber()
         if num == "": continue
         net = p["nets"].get(num, "missing")
         assert net != "missing", (p["ref"], num, sorted(p["nets"]))
         if net: q.SetNet(nets[net])
-        if num in ("29",) and p["tag"] == "U_MCU": q.SetLocalZoneConnection(pn.ZONE_CONNECTION_FULL)
-for i, (x, y) in enumerate(L.HOLES + L.LCD_HOLES, 1):
+for i, (x, y) in enumerate(L.HOLES, 2):
     fp = pn.FootprintLoad(STDL + "MountingHole.pretty", "MountingHole_3.2mm_M3"); fp.SetReference(f"H{i}"); fp.SetValue("M3")
     fp.SetFPID(pn.LIB_ID("MountingHole", "MountingHole_3.2mm_M3")); b.Add(fp); fp.SetPosition(V(x, y))
     fp.Reference().SetVisible(False); fp.Value().SetVisible(False); fp.SetBoardOnly(True); fp.SetExcludedFromBOM(True); fp.SetExcludedFromPosFiles(True)

@@ -1,121 +1,177 @@
-# Grow controller, revision 1
+# Grow controller, revision 2
 
-A 100 × 100 mm, four-layer board that runs the lights and the pump, with outputs and inputs ready for humidity, cooling, pH and salinity. It works from 12 V DC and has Wi-Fi, a colour display, a knob and two buttons. **It has passed the design checks but has not been built or powered.**
+One box with one mains plug that runs everything. It holds the 12 V supply, the fuses, the relays for the lamps, pump and humidifier, and a Wi-Fi touch screen. Sensors plug in along one edge. **It has passed the design checks but has not been built or powered.** It replaces revision 1, which needed an external supply and relays. Do not order revision 1.
 
 ![Bare board, top side](board-top.png)
 
-Files: [schematic](schematic.pdf) · [KiCad 9 project](kicad) · [JLCPCB order files](jlcpcb) · [starter firmware](firmware/grow-controller.yaml)
+Files: [schematic](schematic.pdf) · [KiCad 9 project](kicad) · [JLCPCB order files](jlcpcb) · [firmware](firmware/grow-controller.yaml)
 
-## Mains stays off this board
+The board is 156 × 126 mm. The top strip carries 230 V. The rest is 12 V or less.
 
-The bulbs and the pump are 230 V. The board only switches 12 V. It drives the coils of ordinary DIN-rail relays, and those switch the mains inside their own closed box. That keeps mains away from the display and the person touching the knob. The pump already bought is also 230 V, so mains does reach the tank. See [which pump](#which-pump).
+## Safety: read this first
 
-Have the mains side checked by an electrician. It needs:
+The upper part of this board carries 230 V, and the pump puts mains in the water. A mistake here can kill.
 
-- A 30 mA residual-current device, and a 6 A type C breaker for the lamps.
-- One relay per lamp group, and one for the pump: 12 V DC coil, AgSnO2 contacts, 16 A. Each group of five bulbs can draw about 22 A for an instant, so check the relay's peak current and LED lamp ratings.
-- The aluminium enclosure and all exposed metal bonded to protective earth.
-- An isolated 12 V supply (SELV), 5 A, kept in the dry.
-- The controller and the relay box mounted above the water, with drip loops in the cables.
+- **Unplug the box before opening it.** The switch is not enough.
+- **Never have USB and mains connected with the lid off.** Flash and set up the firmware with the box unplugged, powered from USB.
+- **Unplug the pump before putting a hand in the water.**
+- Feed the box through a 30 mA residual-current adapter at the wall, as well as the home's own. Press its test button every month. Choose one that stays on after a power cut. Many portable ones trip at every power cut, and then the pump stays off until someone resets it.
 
-## Outputs, bottom edge
+**You can do** the 12 V side, the sensors, the screen and the firmware. **A qualified electrician should do or check**, before the first plug-in:
 
-Each output has a + pin (left) and a switched − pin (right), a flyback diode and a small red light. Limit: 2 A each and 5 A in total. Each group shares one 2 A self-resetting fuse, so the group limit is also 2 A.
+1. The mains wiring in the box: ferrules, strain relief, and no loose strand that can reach the 12 V side.
+2. Earth: from the inlet to every socket, the board's 0V-EARTH hole, the aluminium enclosure, the lamp tray and the BROR frame. Measure its continuity.
+3. An insulation test at 500 V DC between live and neutral joined, and earth. Joining live and neutral keeps the varistor out of the test. Never test the 12 V side at 500 V.
+4. The residual-current device, tested with an instrument.
 
-| Label | Load assumed | Fuse group | Control |
-|---|---|---|---|
-| PUMP | Relay coil for the 230 V JN-500, up to 0.1 A. Or a 12 V pump, up to 1 A | Pump | On/off for the relay, speed (PWM) for a 12 V pump |
-| LAMP1–4 | One relay coil each, up to 0.1 A, for 5 bulbs of 10 W | Lamps | On/off |
-| FAN L | Lamp compartment fan, 0.3 A | Fans | Speed (PWM) |
-| FAN A | Fresh air fan, 0.1 A | Fans | Speed (PWM) |
-| FAN M | Stirring fan | Fans | On/off |
-| HUMID | Relay coil for a humidifier | Spares | On/off |
-| AUX1–3 | Dosing pumps, valves or relays | Spares | On/off |
+What the design does about it:
 
-**The pump runs whenever the board has 12 V**, even with no firmware, because roots in a thin film dry out fast. Unplug it while testing on the bench.
+- At least 8 mm between mains and 12 V everywhere, enforced by a board rule. The relays and the supply are the only parts that cross that gap.
+- A 4 A slow fuse for everything and a 2 A slow fuse for the 12 V supply. Total load is therefore limited to about 900 W. Your lamps at 10 W each, the pump and a humidifier use about 250 W at most.
+- An inrush limiter on each lamp group. Groups also start 0.3 s apart.
+- The 12 V side is tied to protective earth, so a fault trips the residual-current device instead of making the sensors live.
+- A hardware thermostat loop that cuts all four lamp relays without software. The enclosure also has a thermal fuse in each lamp live.
 
-### Which pump
+## Air conditioner
 
-The firmware is set for the pump already bought, the 230 V JN-500. A 12 V pump also works on the same board.
+Portable units are controlled by imitating their remote. The board has a socket for a stick-on infrared emitter and a small receiver (IR RX) that learns the codes of any remote. **Do not plug the air conditioner into this box**: its compressor is too much for the board. It keeps its own wall socket.
 
-| | JN-500, 230 V (default) | 12 V pump |
+[The Wallapop listing](https://es.wallapop.com/item/aire-acondicionado-portatil-1330827250) does not mention a remote or the model. Before buying, ask the seller:
+
+1. Does it include the remote, and does the remote work?
+2. What is the exact model on the label?
+
+If it has a remote, it should work. If it has only push buttons and no remote, this box cannot control it. If it has turning knobs that stay in place, a 16 A Wi-Fi plug can switch it, with at least 5 minutes between starts.
+
+To learn a remote, follow the steps at the top of [ac-infrared.yaml](firmware/sensors/ac-infrared.yaml). The controller cannot see whether the air conditioner obeyed, so watch the air temperature.
+
+## Sensors to buy later
+
+Plug the sensor in, remove the `#` from its line in [grow-controller.yaml](firmware/grow-controller.yaml), and update over Wi-Fi. Prices are in US dollars, before shipping and tax, on 31 December 2026 or the last stored copy of the page.
+
+| Measures | Buy | Plug | Price |
+|---|---|---|---:|
+| Air humidity and temperature. Also runs the humidifier | [SHT30 mesh probe, Adafruit 4099](https://www.adafruit.com/product/4099) | I2C | $24.95 |
+| Lamp and water temperature (two probes) | [DS18B20 waterproof](https://www.adafruit.com/product/381) | TEMP | not checked |
+| pH | [DFRobot SEN0169-V2](https://www.dfrobot.com/product-2069.html) | PH | $64.90 |
+| Isolator for the pH probe. **Needed if you also fit EC** | [DFRobot DFR0504](https://www.dfrobot.com/product-1621.html) | between the pH kit and PH | $19.90 |
+| Salinity (EC), 0 to 2.2 mS/cm | [DFRobot SEN0451](https://dfrobot.com/product-2565.html) | EC | $199.00 |
+| CO2 | [SCD-41 with Qwiic plug, Adafruit 5190](https://www.adafruit.com/product/5190) | Small I2C socket | not checked |
+| Tank level | Any float switch that closes when the tank is low | TANK | |
+| Water on the floor | Two bare wires in the floor tray | FLOOR | |
+
+- **Buy the lamp temperature probe and the float switch now.** The rest can wait.
+- **Avoid the cheaper DFRobot kits SEN0161 and DFR0300.** Their probes are for the laboratory and must not stay in the water. The two above are made to stay in.
+- pH and EC probes in the same tank disturb each other through their shared supply. The isolator breaks that path.
+- pH and EC must be calibrated with reference solutions. Until then their readings are wrong. DFRobot gives the pH probe a life of over half a year, so expect to replace it.
+- The EC kit is the expensive one. A handheld EC meter does the job until you want dosing.
+- The pH and EC plugs click in. If the wire colours do not match G, 5V, S on the board, swap the outer two. A reversed plug should not damage the board. The other sensors have bare wires that go into a pull-out screw plug.
+- The SHT30 colours on Adafruit's page: brown or red to 3V3, black to G, green or blue to SDA, yellow to SCL. If it is not found, swap the last two.
+- Two RS485 plugs are free for industrial probes. No firmware is written for those yet.
+
+## Plugs, sensor edge
+
+| Label | Pins | Use |
 |---|---|---|
-| Wiring | PUMP drives a fifth 12 V relay (coil up to 0.1 A), which feeds a socket for the pump in the mains box | Straight to PUMP, + and − |
-| `pump_on_relay` in the firmware | `"true"` | `"false"`. **Never use this with a relay, which would chatter below 100%.** |
-| Flow control | Valve and return branch at the pump | Knob. Some pumps restart badly at low speed, so find the lowest reliable one with water |
-| No firmware running | Pump runs, because the relay closes | Pump runs |
-| Tank | Mains in the tank | Low voltage only |
+| IR | 3.5 mm jack | Infrared emitter cable for the air conditioner |
+| I2C small | Qwiic | CO2 and other Qwiic boards |
+| PH, EC | G, 5V, S | Probe kits above |
+| I2C | 3V3, G, SDA, SCL | SHT30 probe |
+| RS485 ×2 | 12V, G, A, B | Industrial sensors |
+| TEMP | 3V3, DQ, G | All DS18B20 probes together |
+| TANK, FLOOR | LVL, G and LEAK, G | Float switch and leak wires |
+| LAMP CUTOUT | OUT, BACK, G | Normally closed thermostat between OUT and BACK. **Fit a wire link if you have none, or the lamps cannot turn on** |
+| DOSING | 12V, 1−, 2− | Two 12 V dosing pumps. Each stops by itself after 5 s |
+| FANS | 12V, LAMP−, AIR−, MIX− | Three 12 V fans |
 
-The planter needs 60 L/h. The JN-500 is rated 600 L/h and 1.25 m. A straight line between those figures gives very roughly 200 L/h at 0.8 m, so fit a tee after the pump. Put one valve on the pipe to the planter and one on the branch that returns the surplus to the tank. Set the planter to 1.0 L/min with a measuring jug and a timer.
+The box's own 12 V supply gives 1.6 A in total.
 
-With mains in the tank:
+## Mains terminals, opposite edge
 
-- Supply the pump through the 30 mA residual-current device, and test that device with its button before the first fill.
-- **Unplug the pump before putting a hand in the water.** Switching it off at the knob is not enough.
-- Keep the socket above the water line, and give the cable a drip loop.
-- Never run the pump dry. Fit the tank low float switch on DI2.
-- Have the electrician check it with the lamps.
+LAMP1 to LAMP4 lives, two shared N, then L and N for PUMP, HUMIDIFIER and SPARE, then MAINS IN. There are no earth terminals on the board: join all earths with lever connectors at one earth bolt.
 
-## Inputs, top edge
+The pump relay closes whenever the box has power, even with no firmware, because roots in a thin film dry out fast. With firmware, the pump stops when the tank is low or the floor is wet.
 
-| Label | Use |
+## The box
+
+Use a plastic box of **300 × 220 × 120 mm**, such as [Gewiss at Obramat](https://www.obramat.es/productos/caja-de-registro-electrico-estanca-300x220x120mm-para-superficie-de-exterior-con-tapa-de-tornillo-25119051.html), €24.50 in the last stored copy of the page. The 240 × 190 × 90 mm one costs €6.25 and holds the board, but leaves no safe room for the sockets.
+
+Stand it on the shelf above the enclosure with the lid facing forward.
+
+- Turn the board so its sensor edge faces right and its mains edge faces left. It then takes 126 mm of width and 156 mm of height.
+- **Left side:** switched inlet, sockets for pump, humidifier and spare, and an M20 gland for the lamp cable. Earth bolt here too.
+- **Right side:** glands or a slot for the 12 V and sensor cables and the infrared cable. USB needs no opening, because later updates go over Wi-Fi.
+- **Lid:** 58 × 44 mm window for the screen. Check it against the module you receive.
+- **Bottom:** nothing. Give every cable a drip loop.
+- Keep mains and sensor wires on their own sides, tied down.
+- Keep the antenna end of the board clear of metal..
+
+Mounting holes, M3, in mm from the top left corner in the picture above:
+
+| Hole | Position |
 |---|---|
-| CUT, OUT | Normally closed 12 V thermostat in the lamp compartment. It cuts all four lamp relays without software. **Fit a wire link if you have no thermostat, or the lamps cannot turn on.** |
-| DI1 | Switch or pulse input. Suits a flow meter. |
-| DI2 | Tank low. Float switch that closes when the tank is low. |
-| DI3 | Spare switch input |
-| LEAK | Two bare wires in the floor tray |
-| 1W, G, 5V | DS18B20 temperature probes. Several can share the wires. |
-| AI1, AI2 | 0 to 5 V signals |
-| 12V, G, A, B | RS-485 bus for industrial sensors. Bridge the solder jumper beside it only if the board is at the end of a long cable. |
-| IR | Infrared LED that imitates an air conditioner's remote |
-| I2C (right edge) | Two Qwiic sockets, for example for a humidity sensor |
+| Plain | (4.5, 21) (118, 4.4) (152, 24) (4.5, 97) |
+| 0V-EARTH | (151, 97.5) |
 
-Use isolated pH and salinity probes, over RS-485 or I2C. Probes in the same water disturb each other through a shared ground. For the air conditioner use IR, not a relay, because its compressor needs about three minutes between starts.
+Use **nylon** spacers and screws, at least 10 mm tall, for the plain holes. The 0V-EARTH hole takes a metal screw, a ring terminal and a wire to the earth bolt.
 
-The unfitted 2 × 4 header at the left carries 12 V, 5 V, 3.3 V, ground, I2C and one spare line.
+Lamp cable: seven-core flexible, 1 mm². Four lives, one neutral, one earth, one unused.
 
-## Controls
+## Shopping list
 
-The LIGHTS button adds one lamp group per press, in the order 1, 4, 2, 3, then turns all off. The schedule starts with two groups, so if you buy only ten bulbs, fit them in groups 1 and 4. BACK returns the lights to their schedule. Pushing the knob starts or stops the pump. Turning it sets the speed of a 12 V pump and does nothing with a 230 V one. The same controls are on a web page on your phone. The starter firmware stops the pump and beeps when the tank is low or the floor is wet.
-
-The firmware is an [ESPHome](https://esphome.io) configuration. It compiles with ESPHome 2026.12.3 and fills 28% of its flash space. It has not been run on a board. Copy `secrets.example.yaml` to `secrets.yaml`, fill it in, and flash over USB-C.
-
-## Mounting
-
-Measured from the top left corner of the board, in mm, seen from the front:
-
-| Item | Position |
+| Item | Notes |
 |---|---|
-| Board holes, M3 | (4, 4) (96, 4) (4, 96) (96, 96) |
-| Display holes, M3, 11 mm spacers | (15, 13.5) (15, 57.5) (91.08, 13.5) (91.08, 57.5) |
-| Display window, 57.6 × 43.2 | from (21.3, 13.9) to (78.9, 57.1) |
-| LIGHTS, knob, BACK centres | (36, 69) (55, 69) (74, 69) |
-
-The display is a separate 2.8 inch ILI9341 module, sold as MSP2806 (no touch) or MSP2807 (touch, not used). It plugs into the socket at the right. Its face sits about 15.5 mm above the board, or 16.6 mm for the MSP2807. The buttons reach 17 mm. Keep metal at least 15 mm from the bare left edge, where the antenna is.
+| ESP32-S3-DevKitC-1, 8 or 16 MB, with pins fitted | Clones come in two widths, and both fit: use whichever lower row matches |
+| 2.8 inch touch screen MSP2807 (ILI9341, XPT2046, 14 pins) | Not the MSP2806, which has no touch |
+| 14-wire female to female jumper ribbon, 20 cm | Screen to board, pin 1 to pin 1. VCC end is marked |
+| Box, 300 × 220 × 120 mm | Above |
+| Switched C14 panel inlet and an earthed C13 cable, 10 A | Two-pole switch |
+| Three panel Schuko sockets, 16 A | For example [RS PRO 2144096](https://es.rs-online.com/web/p/bases-y-clavijas-industriales/2144096), €23.39 with tax. Its page gives 116 mm depth, so measure first. Cheaper: three short cables through glands, each with an in-line Schuko socket |
+| 30 mA plug-in residual-current adapter | [Brennenstuhl 1290631](https://www.kelkoo.es/gtin/03281852906314) was €26.99. I could not confirm how it behaves after a power cut |
+| Fuses, 5 × 20 mm, ceramic, 250 V: T4A and T2A | Buy spares. Do not fit larger ones |
+| Seven-core 1 mm² cable, M20 gland, 1 mm² wire, ferrules, lever connectors, M4 earth bolt with toothed washers | |
+| Nylon M3 spacers and screws | |
+| Infrared emitter on a 3.5 mm cable | Only for the air conditioner |
+| Normally closed thermostat, DS18B20, float switch | Lamp compartment and tank |
 
 ## Ordering from JLCPCB
 
 Nothing has been ordered. Upload `gerbers.zip`: 4 layers, 1.6 mm. Choose Economic assembly on the top side, then upload `bom.csv` and `placement.csv`. Every part was in stock and allowed for Economic assembly on 31 December 2026.
 
-| Item, for 5 bare boards with 2 assembled | Estimate |
+| Item, for 2 assembled boards | Estimate |
 |---|---:|
-| Parts for 2 boards | $31 |
-| Loading 17 non-basic parts at $3.07 | $52 |
-| Setup, stencil, hand soldering and placement check | $18 |
-| **Before the bare boards, shipping and tax** | **about $101** |
+| Parts for 2 boards | $33 |
+| Loading 21 non-basic parts at $3.07 | $64 |
+| Setup, stencil and hand soldering | $19 |
+| **Before the bare boards, shipping and tax** | **about $117** |
 
-The fees come from JLCPCB's [price page](https://jlcpcb.com/help/article/pcb-assembly-price). Use their quote for the real total. Assembling all 5 raises the parts to about $76 and barely changes the fees. In the preview, check that pin 1 of every chip, the diode stripes and the "+" of the big capacitor match the board.
+The fees come from JLCPCB's [price page](https://jlcpcb.com/help/article/pcb-assembly-price). Use their quote for the real total. The board is larger than their cheapest size, and I could not get a price for it.
 
-You also need the display module, the 12 V supply, the relays, spacers and a knob.
+In the preview, check that:
+
+- the wire openings of the seven mains terminals face the board edge. If not, turn them 180 degrees, which fits the same holes.
+- pin 1 of every chip, the diode stripes and the "+" of the big capacitor and buzzer match the board.
+
+## First start
+
+1. Bare board on the bench, no mains. Plug in the ESP32 module and the screen, and power it from USB. Relays cannot close, because they need 12 V.
+2. Copy `secrets.example.yaml` to `secrets.yaml`, fill it in and flash with [ESPHome](https://esphome.io) 2026.12 or later.
+3. Check the screen, touch, Wi-Fi and sensors.
+4. Unplug USB. Feed 12 V, limited to 0.5 A, between 12V and G on an RS485 plug, still with no mains, and listen to each relay.
+5. Fit it in the box. After the electrician's checks, close the lid and plug in through the residual-current adapter, first with no loads, then one at a time.
+6. After an hour with all lamps on, unplug it, open it and check that nothing is too hot to touch or discoloured.
+
+## Controls
+
+The screen shows the time, temperatures and state. − and + add or remove one lamp group, in the order 1, 4, 2, 3. Fit your first ten bulbs in groups 1 and 4. One button returns the lights to the schedule and one starts or stops the pump. The same controls and the settings are on a web page on your phone.
 
 ## What was checked
 
 - KiCad electrical rules: no errors or warnings.
-- KiCad board rules, set stricter than JLCPCB's limits: no errors, no open connections, and board and schematic agree. Two warnings remain, for the outline of the USB socket at the board edge.
-- Every footprint was fitted to JLCPCB's own. The largest pad difference is 0.3 mm, on larger pads.
-- Not checked: temperature rise, radio range, electrical noise, and anything on real hardware.
-
-To test the first board, power it from USB with nothing else connected. Then use a 12 V supply limited to 0.5 A, still without loads. Connect loads one at a time.
+- KiCad board rules: no errors, no open connections, and board and schematic agree. The 29 warnings are printed outlines that reach past the board edge.
+- The 8 mm mains rule: raising it to 12 mm produced errors, so the rule is active.
+- Every footprint was fitted to JLCPCB's own. The largest pad difference is 0.4 mm, on the infrared jack.
+- The firmware compiles with ESPHome 2026.12.3, both as supplied and with every sensor file enabled. It fills about 31% of its space.
+- **Not checked:** anything on real hardware, heat inside the box, radio range, electrical noise and insulation strength. It has no CE assessment. It is a one-off for your own use.
 
 To change the design, edit `src/parts.py` and `src/layout.py`, then run `build.sh`.

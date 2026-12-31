@@ -1,0 +1,6 @@
+(version 1)
+# 230 V, reinforced insulation. 8 mm covers IEC 62368-1 even for pollution degree 3 and the weakest board material (2 x 4.0 mm).
+(rule "mains to low voltage, through air" (constraint clearance (min 8mm)) (condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'"))
+(rule "mains to low voltage, along the surface" (constraint creepage (min 8mm)) (condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'"))
+# live to neutral, and across an open relay: basic insulation is 2.5 mm
+(rule "between mains nets" (constraint clearance (min 2.9mm)) (condition "A.NetClass == 'Mains' && B.NetClass == 'Mains' && A.NetName != B.NetName"))
