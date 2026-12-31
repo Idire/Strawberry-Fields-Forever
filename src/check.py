@@ -7,8 +7,9 @@ import trimesh
 root = Path(sys.argv[1] if len(sys.argv)>1 else 'v4')
 parts = root / 'Print'
 source = trimesh.load(root/'export.3mf', force='scene').geometry
-assert len(source) == 19
-assert len(list(parts.glob('*.stl'))) == 19
+count = 23 if 'Drain guard' in source else 19  # v5 onward, or v4
+assert len(source) == count
+assert len(list(parts.glob('*.stl'))) == count
 seen = []
 for i in range(1,5):
     scene = trimesh.load(parts/f'Plate-{i}.3mf', force='scene')
@@ -29,4 +30,4 @@ for i in range(1,5):
         seen.append(name)
     print(f'Plate {i}  {len(boxes)} parts  {scene.bounds[1,2]:.2f} mm high')
 assert sorted(seen) == sorted(source)
-print('All 19 parts accounted for once. Mesh volume, dimensions and plate bounds passed.')
+print(f'All {count} parts accounted for once. Mesh volume, dimensions and plate bounds passed.')
