@@ -83,6 +83,6 @@ with sc.headless() as d:
     C.file.export(path=str(out/'Drain-chute.stl'), format='stl', bodies=['Drain chute'])
     cam = lambda y, p, D, t: dict(fov=0, yaw=y, pitch=p, distance=D, target=t)
     kw = dict(width=1300, height=1300, grid=False, axes=False)
-    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 1900, [420, 195, 120]), **kw)
+    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 2150, [420, 195, 210]), **kw)
     C.browser.visibility(visible=False, items=['Door', 'Lamp fascia', 'Tank lid', 'Post 1', 'Post 3'])
-    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 1900, [420, 195, 120]), **kw)
+    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 2150, [420, 195, 210]), **kw)
