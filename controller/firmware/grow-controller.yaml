@@ -217,15 +217,15 @@ script:
             if (!id(pump).state || id(tank_low).state || id(leak).state) return 0.0f;
             return ${pump_on_relay} ? 1.0f : id(pump_speed).state / 100.0f;
   - id: apply_lights         # groups close 300 ms apart, so their inrush never adds up
-    mode: restart
+    mode: restart            # order 1, 4, 2, 3: groups 1 and 4 together light the bed evenly
     then:
       - lambda: "if (id(groups_on) > 0) id(lamp1).turn_on(); else id(lamp1).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 1) id(lamp2).turn_on(); else id(lamp2).turn_off();"
+      - lambda: "if (id(groups_on) > 1) id(lamp4).turn_on(); else id(lamp4).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 2) id(lamp3).turn_on(); else id(lamp3).turn_off();"
+      - lambda: "if (id(groups_on) > 2) id(lamp2).turn_on(); else id(lamp2).turn_off();"
       - delay: 300ms
-      - lambda: "if (id(groups_on) > 3) id(lamp4).turn_on(); else id(lamp4).turn_off();"
+      - lambda: "if (id(groups_on) > 3) id(lamp3).turn_on(); else id(lamp3).turn_off();"
       - lambda: |-
           float f = id(groups_on) > 0 ? 1.0f : 0.0f;
           id(fan_lamp_pwm).set_level(f);
