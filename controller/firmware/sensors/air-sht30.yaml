@@ -1,0 +1,17 @@
+# Air humidity and temperature: SHT30 or SHT31 probe with a mesh cap, on the I2C plug (3V3, G, SDA, SCL).
+# It also runs the humidifier socket: on below the target, off 4 points above it, and off if the sensor fails.
+number:
+  - {platform: template, id: humidity_target, name: Humidity target, min_value: 40, max_value: 85, step: 1, initial_value: 65, unit_of_measurement: "%", optimistic: true, restore_value: true}
+sensor:
+  - platform: sht3xd
+    address: 0x44
+    update_interval: 30s
+    temperature: {id: air_temp, name: Air temperature}
+    humidity:
+      id: air_humidity
+      name: Air humidity
+      on_value:
+        - lambda: |-
+            char b[40]; snprintf(b, sizeof b, "%.1f°C %.0f%%", id(air_temp).state, x); id(readings) = b;
+            if (std::isnan(x) || x > id(humidity_target).state + 4) id(humidifier).turn_off();
+            else if (x < id(humidity_target).state) id(humidifier).turn_on();

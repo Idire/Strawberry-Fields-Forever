@@ -11,7 +11,7 @@ from parts import parts
 WORK, OUT = sys.argv[1:3]
 geo = {}
 for q in json.load(open(f"{WORK}/geo.json"))["pads"]: geo.setdefault(q["ref"], {}).setdefault(q["num"], []).append((q["x"], q["y"]))
-SWAP = {"LED": {"1": "2", "2": "1"}, "Encoder": {"S1": "E", "S2": "D"}, "Qwiic": {}, "AMS1117": {}, "USB_C": {}}
+SWAP = {"LED": {"1": "2", "2": "1"}, "Jack35": {"S": "1", "R2": "2", "R1": "3", "T": "4"}}
 worst, cpl, bom = [], [], OrderedDict()
 for p in parts:
     if not p["lcsc"] or p["dnp"]: continue
@@ -22,8 +22,6 @@ for p in parts:
         k = m.get(n, n)
         if p["sym"] == "AMS1117" and n == "2": continue               # pin 2 and tab share a number here
         if len(pts) == 1 and len(v.get(k, [])) == 1: A.append(v[k][0]); B.append(pts[0])
-    if p["sym"] == "Button":                                          # numbering differs, the pads are symmetric
-        A = [(-3.25, -2.25), (3.25, -2.25), (-3.25, 2.25), (3.25, 2.25)]; B = sorted(sum(geo[p["ref"]].values(), []), key=lambda q: (q[1], q[0]))
     A, B = np.array(A), np.array(B); assert len(A) >= 2, p["ref"]
     a0, b0 = A.mean(0), B.mean(0); a, b = A - a0, B - b0
     th = math.atan2((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]).sum(), (a * b).sum())

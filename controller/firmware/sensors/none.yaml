@@ -1,0 +1,3 @@
+# No extra sensors. This file keeps the list in grow-controller.yaml valid.
+substitutions:
+  unused: ""

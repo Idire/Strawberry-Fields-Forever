@@ -1,9 +1,16 @@
-# Starter firmware: lights and pump, with safety stops. ESPHome 2026.12 or later.
-# Flash over USB-C the first time, then over Wi-Fi. Validated, not yet run on a board.
-substitutions:
-  # "true": PUMP drives a relay coil that switches the 230 V pump. On/off only, so the relay never chatters.
-  # "false": 12 V pump wired straight to PUMP, with variable speed.
-  pump_on_relay: "true"
+# Firmware for the grow controller, revision 2: lights, pump, fans, touch screen and safety stops.
+# ESPHome 2026.12 or later. Flash over USB-C the first time WITH THE UNIT UNPLUGGED FROM THE MAINS, then over Wi-Fi.
+# It compiles. It has not been run on a board yet.
+
+# When you buy a sensor, plug it in and remove the "#" from its line.
+packages:
+  base: !include sensors/none.yaml
+#  air: !include sensors/air-sht30.yaml           # humidity and temperature, also runs the humidifier
+#  water: !include sensors/water-temperature.yaml # second DS18B20 in the tank
+#  ph: !include sensors/ph-gravity.yaml
+#  ec: !include sensors/ec-gravity.yaml           # needs water-temperature.yaml too
+#  co2: !include sensors/co2-scd41.yaml
+#  ac: !include sensors/ac-infrared.yaml          # portable air conditioner, needs air-sht30.yaml too
 
 esphome:
   name: grow-controller
@@ -15,9 +22,9 @@ esphome:
       - script.execute: apply_pump
 
 esp32:
-  board: esp32-c6-devkitc-1
-  variant: esp32c6
-  flash_size: 8MB
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB             # also right for 16 MB modules
   framework:
     type: esp-idf
 
@@ -46,42 +53,78 @@ time:
 
 globals:
   - {id: groups_on, type: int, restore_value: true, initial_value: "0"}
+  - {id: readings, type: std::string, restore_value: false, initial_value: '""'}   # sensor files add their text here
   - {id: last_wanted, type: int, restore_value: false, initial_value: "-1"}
 
 i2c:
-  sda: GPIO8
-  scl: GPIO10
-  frequency: 100kHz
+  sda: GPIO4
+  scl: GPIO5
+  frequency: 50kHz            # slow, so that a two metre sensor cable works
 tca9555:
   - id: io
     address: 0x20
 spi:
-  clk_pin: GPIO6
-  mosi_pin: GPIO7
+  clk_pin: GPIO12
+  mosi_pin: GPIO11
+  miso_pin: GPIO13
 one_wire:
   - platform: gpio
-    pin: GPIO1
+    pin: GPIO6
+uart:
+  - id: rs485
+    tx_pin: GPIO17
+    rx_pin: GPIO16
+    baud_rate: 9600
+modbus:
+  - id: bus
+    uart_id: rs485
+    flow_control_pin: GPIO21
+remote_transmitter:
+  - id: ir_out
+    pin: GPIO7
+    non_blocking: true
+    carrier_duty_percent: 50%
+remote_receiver:              # shows the codes of any remote in the log, to copy into sensors/ac-infrared.yaml
+  - id: ir_in
+    pin: {number: GPIO15, inverted: true}
+    dump: [raw, coolix, midea]
+    tolerance: 40%
+    idle: 25ms
 
 output:
-  - {platform: ledc, id: pump_pwm, pin: GPIO21, frequency: 1000Hz}
-  - {platform: ledc, id: fan_lamp_pwm, pin: GPIO22, frequency: 25000Hz}
-  - {platform: ledc, id: fan_air_pwm, pin: GPIO23, frequency: 25000Hz}
-  - {platform: ledc, id: backlight_pwm, pin: GPIO5, frequency: 1000Hz}
-  - {platform: gpio, id: beeper, pin: {tca9555: io, number: 9, mode: {output: true}}}
+  - {platform: ledc, id: fan_lamp_pwm, pin: GPIO40, frequency: 25000Hz}
+  - {platform: ledc, id: fan_air_pwm, pin: GPIO41, frequency: 25000Hz}
+  - {platform: ledc, id: fan_mix_pwm, pin: GPIO42, frequency: 25000Hz}
+  - {platform: ledc, id: backlight_pwm, pin: GPIO14, frequency: 1000Hz}
+  - {platform: gpio, id: beeper, pin: GPIO47}
 
 light:
-  - {platform: monochromatic, name: Display, output: backlight_pwm, restore_mode: ALWAYS_ON, default_transition_length: 0s}
+  - {platform: monochromatic, id: backlight, name: Screen, output: backlight_pwm, restore_mode: ALWAYS_ON, default_transition_length: 0s}
+
+fan:
+  - {platform: speed, id: fan_mix, name: Stirring fan, output: fan_mix_pwm, restore_mode: RESTORE_DEFAULT_ON}
 
 switch:
   - {platform: gpio, id: lamp1, name: Lamp group 1, pin: {tca9555: io, number: 0, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
   - {platform: gpio, id: lamp2, name: Lamp group 2, pin: {tca9555: io, number: 1, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
   - {platform: gpio, id: lamp3, name: Lamp group 3, pin: {tca9555: io, number: 2, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
   - {platform: gpio, id: lamp4, name: Lamp group 4, pin: {tca9555: io, number: 3, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
-  - {platform: gpio, name: Stirring fan, pin: {tca9555: io, number: 4, mode: {output: true}}, restore_mode: RESTORE_DEFAULT_OFF}
-  - {platform: gpio, name: Humidifier, pin: {tca9555: io, number: 5, mode: {output: true}}, restore_mode: ALWAYS_OFF}
-  - {platform: gpio, name: Spare 1, pin: {tca9555: io, number: 6, mode: {output: true}}, restore_mode: ALWAYS_OFF}
-  - {platform: gpio, name: Spare 2, pin: {tca9555: io, number: 7, mode: {output: true}}, restore_mode: ALWAYS_OFF}
-  - {platform: gpio, name: Spare 3, pin: {tca9555: io, number: 8, mode: {output: true}}, restore_mode: ALWAYS_OFF}
+  - {platform: gpio, id: humidifier, name: Humidifier socket, pin: {tca9555: io, number: 4, mode: {output: true}}, restore_mode: ALWAYS_OFF}
+  - {platform: gpio, id: spare, name: Spare socket, pin: {tca9555: io, number: 5, mode: {output: true}}, restore_mode: ALWAYS_OFF}
+  # Dosing pumps switch themselves off after 5 seconds, so a lost connection cannot empty a bottle into the tank.
+  - platform: gpio
+    id: dose1
+    name: Dosing pump 1
+    pin: {tca9555: io, number: 6, mode: {output: true}}
+    restore_mode: ALWAYS_OFF
+    on_turn_on: [{delay: 5s}, {switch.turn_off: dose1}]
+  - platform: gpio
+    id: dose2
+    name: Dosing pump 2
+    pin: {tca9555: io, number: 7, mode: {output: true}}
+    restore_mode: ALWAYS_OFF
+    on_turn_on: [{delay: 5s}, {switch.turn_off: dose2}]
+  - {platform: gpio, id: pump_relay, internal: true, pin: GPIO39, restore_mode: ALWAYS_ON}
   - platform: template
     id: pump
     name: Pump
@@ -89,19 +132,14 @@ switch:
     restore_mode: ALWAYS_ON
     on_turn_on: [{script.execute: apply_pump}]
     on_turn_off: [{script.execute: apply_pump}]
-  - {platform: template, id: auto_lights, name: Follow light schedule, optimistic: true, restore_mode: RESTORE_DEFAULT_ON}
+  - platform: template
+    id: auto_lights
+    name: Follow light schedule
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on: [{lambda: "id(last_wanted) = -1;"}, {script.execute: follow_schedule}]
 
 number:
-  - platform: template
-    id: pump_speed
-    name: Pump speed
-    min_value: 30
-    max_value: 100
-    step: 5
-    initial_value: 100
-    unit_of_measurement: "%"
-    optimistic: true
-    restore_value: true
   - platform: template
     id: day_start
     name: Lights on at
@@ -143,7 +181,7 @@ number:
     restore_value: true
 
 sensor:
-  # With one probe this finds it by itself. With two or more, add "address:" lines (the log lists them).
+  # The probe in the lamp compartment. With one probe this finds it by itself. With two, add its "address:" (the log lists them).
   - platform: dallas_temp
     id: lamp_temp
     name: Lamp compartment
@@ -157,65 +195,36 @@ sensor:
             - lambda: "id(groups_on) = 0;"
             - script.execute: apply_lights
             - script.execute: sound_alarm
-  - platform: rotary_encoder
-    id: knob
-    internal: true
-    pin_a: GPIO18
-    pin_b: GPIO19
-    resolution: 2
-    on_clockwise: [{number.increment: {id: pump_speed, cycle: false}}, {script.execute: apply_pump}]
-    on_anticlockwise: [{number.decrement: {id: pump_speed, cycle: false}}, {script.execute: apply_pump}]
 
 binary_sensor:
-  - platform: gpio
-    name: LIGHTS button
-    internal: true
-    pin: {number: GPIO9, inverted: true, ignore_strapping_warning: true}
-    filters: [{delayed_on: 20ms}]
-    on_press:                # each press adds a lamp group, then off
-      - switch.turn_off: auto_lights
-      - lambda: "id(groups_on) = (id(groups_on) + 1) % 5;"
-      - script.execute: apply_lights
-  - platform: gpio
-    name: BACK button
-    internal: true
-    pin: {tca9555: io, number: 11, mode: {input: true}, inverted: true}
-    filters: [{delayed_on: 20ms}]
-    on_press:                # hand control back to the schedule
-      - switch.turn_on: auto_lights
-      - lambda: "id(last_wanted) = -1;"
-      - script.execute: follow_schedule
-  - platform: gpio
-    name: Knob push
-    internal: true
-    pin: {tca9555: io, number: 10, mode: {input: true}, inverted: true}
-    filters: [{delayed_on: 20ms}]
-    on_press: [{switch.toggle: pump}]
-  - platform: gpio           # float switch on DI2 that closes when the tank is low
+  - platform: gpio            # float switch between LVL and G that closes when the tank is low
     id: tank_low
     name: Tank low
     device_class: problem
-    pin: {tca9555: io, number: 12, mode: {input: true}, inverted: true}
+    pin: {tca9555: io, number: 8, mode: {input: true}, inverted: true}
     filters: [{delayed_on_off: 3s}]
     on_state: [{script.execute: apply_pump}]
     on_press: [{script.execute: sound_alarm}]
-  - platform: gpio           # two bare wires in the floor tray on the LEAK input
+  - platform: gpio            # two bare wires in the floor tray, between LEAK and G
     id: leak
     name: Water in floor tray
     device_class: moisture
-    pin: {tca9555: io, number: 14, mode: {input: true}, inverted: true}
+    pin: {tca9555: io, number: 9, mode: {input: true}, inverted: true}
     filters: [{delayed_on_off: 1s}]
     on_state: [{script.execute: apply_pump}]
     on_press: [{script.execute: sound_alarm}]
+  - platform: gpio            # the thermostat loop that feeds the lamp relays
+    id: cutout
+    name: Lamp cutout open
+    device_class: heat
+    pin: {tca9555: io, number: 10, mode: {input: true}, inverted: true}
+    filters: [{delayed_on_off: 1s}]
 
 script:
   - id: apply_pump
     then:
-      - output.set_level:
-          id: pump_pwm
-          level: !lambda |-
-            if (!id(pump).state || id(tank_low).state || id(leak).state) return 0.0f;
-            return ${pump_on_relay} ? 1.0f : id(pump_speed).state / 100.0f;
+      - lambda: |-
+          if (id(pump).state && !id(tank_low).state && !id(leak).state) id(pump_relay).turn_on(); else id(pump_relay).turn_off();
   - id: apply_lights         # groups close 300 ms apart, so their inrush never adds up
     mode: restart            # order 1, 4, 2, 3: groups 1 and 4 together light the bed evenly
     then:
@@ -245,26 +254,76 @@ script:
           count: 5
           then: [{output.turn_on: beeper}, {delay: 300ms}, {output.turn_off: beeper}, {delay: 300ms}]
 
-font:
-  - {file: "gfonts://Roboto", id: small, size: 20, glyphsets: [GF_Latin_Core]}
-  - {file: "gfonts://Roboto@700", id: big, size: 40, glyphsets: [GF_Latin_Core]}
+touchscreen:
+  - platform: xpt2046
+    id: touch
+    cs_pin: GPIO8
+    interrupt_pin: GPIO18
+    threshold: 400
+    calibration: {x_min: 280, x_max: 3860, y_min: 340, y_max: 3860}
 
 display:
   - platform: mipi_spi
+    id: tft
     model: ILI9341
-    cs_pin: {number: GPIO15, ignore_strapping_warning: true}
-    dc_pin: {number: GPIO4, ignore_strapping_warning: true}
-    rotation: 90             # use 270 if the picture is upside down
-    update_interval: 1s
-    lambda: |-
-      auto green = Color(120, 220, 120), grey = Color(150, 150, 150), red = Color(255, 80, 80), white = Color(255, 255, 255);
-      it.strftime(310, 8, id(small), grey, TextAlign::TOP_RIGHT, "%H:%M", id(clock_time).now());
-      it.print(10, 8, id(small), grey, id(auto_lights).state ? "Lights: schedule" : "Lights: by hand");
-      if (id(groups_on) > 0) it.printf(10, 32, id(big), green, "%d of 4 on", id(groups_on)); else it.print(10, 32, id(big), grey, "Off");
-      it.print(10, 90, id(small), grey, "Pump");
-      if (id(tank_low).state) it.print(10, 114, id(big), red, "Tank low");
-      else if (id(leak).state) it.print(10, 114, id(big), red, "Water leak");
-      else if (id(pump).state && ${pump_on_relay}) it.print(10, 114, id(big), green, "On");
-      else if (id(pump).state) it.printf(10, 114, id(big), green, "%.0f %%", id(pump_speed).state);
-      else it.print(10, 114, id(big), grey, "Off");
-      if (id(lamp_temp).has_state()) it.printf(10, 180, id(small), white, "Lamp space %.1f °C", id(lamp_temp).state);
+    cs_pin: GPIO10
+    dc_pin: GPIO9
+    update_interval: never
+    auto_clear_enabled: false
+
+interval:
+  - interval: 1s
+    then:
+      - lvgl.label.update:
+          id: t_clock
+          text: !lambda |-
+            char b[24]; auto n = id(clock_time).now();
+            snprintf(b, sizeof b, n.is_valid() ? "%02d:%02d" : "--:--", n.hour, n.minute); return std::string(b);
+      - lvgl.label.update:
+          id: t_info
+          text: !lambda |-
+            char b[96]; std::string t;
+            if (id(lamp_temp).has_state()) { snprintf(b, sizeof b, "Lamps %.0f°C  ", id(lamp_temp).state); t += b; }
+            t += id(readings);
+            return t;
+      - lvgl.label.update:
+          id: t_lights
+          text: !lambda |-
+            char b[24]; if (id(cutout).state) return std::string("Cutout open");
+            if (!id(groups_on)) return std::string("Lights off");
+            snprintf(b, sizeof b, "%d of 4 on", id(groups_on)); return std::string(b);
+      - lvgl.label.update:
+          id: t_pump
+          text: !lambda |-
+            return std::string(id(tank_low).state ? "Tank low" : id(leak).state ? "Water leak" : id(pump).state ? "Pump on" : "Pump off");
+      - lvgl.label.update:
+          id: t_mode
+          text: !lambda |-
+            return std::string(id(auto_lights).state ? "Schedule" : "By hand");
+
+lvgl:
+  displays: [tft]
+  rotation: 90                # use 270 if the picture is upside down
+  touchscreens: [touch]
+  bg_color: 0x101810
+  theme:
+    button: {bg_color: 0x2E5D34, radius: 8, text_font: montserrat_20, text_color: 0xFFFFFF}
+    label: {text_color: 0xE8F0E8}
+  pages:
+    - id: main_page
+      widgets:
+        - label: {id: t_info, align: TOP_LEFT, x: 8, y: 8, text: "", text_font: montserrat_16}
+        - label: {id: t_clock, align: TOP_RIGHT, x: -8, y: 8, text: "--:--", text_font: montserrat_16}
+        - label: {id: t_lights, align: TOP_MID, y: 48, text: "", text_font: montserrat_28}
+        - button:
+            {align: TOP_LEFT, x: 8, y: 36, width: 64, height: 60, widgets: [{label: {align: CENTER, text: "-"}}],
+             on_click: [{switch.turn_off: auto_lights}, {lambda: "if (id(groups_on) > 0) id(groups_on)--;"}, {script.execute: apply_lights}]}
+        - button:
+            {align: TOP_RIGHT, x: -8, y: 36, width: 64, height: 60, widgets: [{label: {align: CENTER, text: "+"}}],
+             on_click: [{switch.turn_off: auto_lights}, {lambda: "if (id(groups_on) < 4) id(groups_on)++;"}, {script.execute: apply_lights}]}
+        - button:
+            {align: BOTTOM_LEFT, x: 8, y: -8, width: 148, height: 112, widgets: [{label: {id: t_mode, align: CENTER, text: ""}}],
+             on_click: [{switch.toggle: auto_lights}]}
+        - button:
+            {align: BOTTOM_RIGHT, x: -8, y: -8, width: 148, height: 112, widgets: [{label: {id: t_pump, align: CENTER, text: ""}}],
+             on_click: [{switch.toggle: pump}]}

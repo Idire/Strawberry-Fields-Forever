@@ -13,35 +13,30 @@ u = lambda *a: str(uuid.uuid5(NS, "/".join(map(str, a))))
 # ---------- symbols taken from the KiCad library, renamed into ours
 STD = {"R": ("Device", "R"), "C": ("Device", "C"), "C_Polarized": ("Device", "C_Polarized"), "L": ("Device", "L"),
        "D_Schottky": ("Device", "D_Schottky"), "LED": ("Device", "LED"), "Polyfuse": ("Device", "Polyfuse"),
-       "Fuse": ("Device", "Fuse"), "NMOS": ("Transistor_FET", "Q_NMOS_GSD"), "Button": ("Switch", "SW_Push"),
-       "SolderJumper": ("Jumper", "SolderJumper_2_Open"), "Encoder": ("Device", "RotaryEncoder_Switch_MP"),
-       "GND": ("power", "GND"), "PWR_FLAG": ("power", "PWR_FLAG")}
+       "Fuse": ("Device", "Fuse"), "NMOS": ("Transistor_FET", "Q_NMOS_GSD"), "Varistor": ("Device", "Varistor"), "NTC": ("Device", "Thermistor_NTC"),
+              "GND": ("power", "GND"), "PWR_FLAG": ("power", "PWR_FLAG")}
 # ---------- box symbols: name -> (left pins, right pins), pin = (number, name, type)
 P, I, O, B, W, WO, N = "passive", "input", "output", "bidirectional", "power_in", "power_out", "no_connect"
 BOX = {
     "Conn_2P": ([], [("1", "1", P), ("2", "2", P)]),
-    "D_TVS_Uni": ([("1", "K", P)], [("2", "A", P)]),
-    "AO4407A": ([(str(n), "D", P) for n in (5, 6, 7, 8)], [("1", "S", P), ("2", "S", P), ("3", "S", P), ("4", "G", I)]),
     "TPS54331": ([("2", "VIN", W), ("3", "EN", I), ("4", "SS", P), ("7", "GND", W)],
                  [("1", "BOOT", P), ("8", "PH", O), ("5", "VSENSE", I), ("6", "COMP", P)]),
     "AMS1117": ([("3", "VI", W), ("1", "GND", W)], [("2", "VO", WO)]),
-    "ESP32C6": ([("2", "3V3", W), ("3", "EN", I), ("4", "IO4", B), ("5", "IO5", B), ("6", "IO6", B), ("7", "IO7", B),
-                 ("8", "IO0", B), ("9", "IO1", B), ("10", "IO8", B), ("11", "IO10", B), ("12", "IO11", B),
-                 ("13", "IO12/D-", B), ("14", "IO13/D+", B), ("1", "GND", W)],
-                [("27", "IO2", B), ("26", "IO3", B), ("25", "IO16/TX", B), ("24", "IO17/RX", B), ("23", "IO15", B), ("22", "NC", N),
-                 ("21", "IO23", B), ("20", "IO22", B), ("19", "IO21", B), ("18", "IO20", B), ("17", "IO19", B), ("16", "IO18", B),
-                 ("15", "IO9/BOOT", B), ("28", "GND", W), ("29", "EPAD", W)]),
+    "Conn_3P": ([], [(str(n), str(n), P) for n in (1, 2, 3)]), "Conn_4P": ([], [(str(n), str(n), P) for n in (1, 2, 3, 4)]),
+    "Module_M3": ([], [(str(i + 1), n, P) for i, n in enumerate("GND TX RX IO1 IO2 IO42 IO41 IO40 IO39 IO38 IO37 IO36 IO35 IO0 IO45 IO48 IO47 IO21 IO20 IO19 GND GND".split())]),
+    "Module_M1": ([], [(str(i + 1), n, P) for i, n in enumerate("3V3 3V3 RST IO4 IO5 IO6 IO7 IO15 IO16 IO17 IO18 IO8 IO3 IO46 IO9 IO10 IO11 IO12 IO13 IO14 5V GND".split())]),
+    "RelayNO": ([("1", "COIL", P), ("4", "COIL", P)], [("2", "COM", P), ("3", "NO", P)]),
+    "HLK20M12": ([("2", "AC", P), ("1", "AC", P)], [("4", "+12V", WO), ("3", "0V", WO)]),
+    "PE": ([], [("1", "PE", P)]),
+    "IRRX": ([("4", "VCC", W), ("1", "GND", W), ("2", "GND", W)], [("3", "OUT", O)]),
+    "Jack35": ([], [("T", "TIP", P), ("R1", "RING1", P), ("R2", "RING2", P), ("S", "SLEEVE", P)]),
     "XL9555": ([("24", "VCC", W), ("22", "SCL", I), ("23", "SDA", B), ("1", "INT", O), ("21", "A0", I), ("2", "A1", I), ("3", "A2", I),
                 ("12", "GND", W)],
                [(str(4 + i), f"P0{i}", B) for i in range(8)] + [(str(13 + i), f"P1{i}", B) for i in range(8)]),
     "SP3485": ([("1", "RO", O), ("2", "~{RE}", I), ("3", "DE", I), ("4", "DI", I)],
                [("8", "VCC", W), ("6", "A", B), ("7", "B", B), ("5", "GND", W)]),
     "USBLC6": ([("1", "IO1", P), ("3", "IO2", P), ("2", "GND", P)], [("6", "IO1", P), ("4", "IO2", P), ("5", "VBUS", P)]),
-    "USB_C": ([], [(n, l, P) for n, l in (("A4", "VBUS"), ("A9", "VBUS"), ("B4", "VBUS"), ("B9", "VBUS"), ("A5", "CC1"), ("B5", "CC2"),
-              ("A6", "D+"), ("B6", "D+"), ("A7", "D-"), ("B7", "D-"), ("A8", "SBU1"), ("B8", "SBU2"),
-              ("A1", "GND"), ("A12", "GND"), ("B1", "GND"), ("B12", "GND"), ("S1", "SHIELD"))]),
     "Qwiic": ([], [("1", "GND", P), ("2", "3V3", P), ("3", "SDA", P), ("4", "SCL", P), ("MP", "MP", P)]),
-    "Conn_2x4": ([(str(n), str(n), P) for n in (1, 3, 5, 7)], [(str(n), str(n), P) for n in (2, 4, 6, 8)]),
     "TFT": ([], [(str(i + 1), n, P) for i, n in enumerate("VCC GND CS RESET DC MOSI SCK LED MISO T_CLK T_CS T_DIN T_DO T_IRQ".split())]),
     "Buzzer": ([], [("1", "+", P), ("2", "-", P)]),
 }
@@ -68,7 +63,7 @@ for n, (lib, name) in STD.items():
 
 for n, (left, right) in BOX.items():
     rows = max(len(left), len(right))
-    w = 10.16 if n in ("ESP32C6", "TPS54331", "XL9555", "USB_C", "TFT", "SP3485", "USBLC6", "AMS1117", "AO4407A", "Qwiic") else 5.08
+    w = 10.16 if n in ("TPS54331", "XL9555", "TFT", "SP3485", "USBLC6", "AMS1117", "Qwiic", "Jack35", "HLK20M12", "Module_M1", "Module_M3", "IRRX", "RelayNO") else 5.08
     top = 2.54 * (rows - 1) / 2
     top = round(top / 1.27) * 1.27
     s = f'\t(symbol "{n}"\n\t\t(pin_names (offset 0.5))\n\t\t(exclude_from_sim no)\n\t\t(in_bom yes)\n\t\t(on_board yes)\n' + props("U")
@@ -102,12 +97,12 @@ def symbol(p, name, x, y, rot, hide_ref=False):
     r = p["ref"]; used.add(name)
     # reference and value sit above the part
     h = max((abs(v[1]) for v in pins[name].values()), default=0) if rot == 0 else 0
-    dy = {"D_Schottky": 2.6, "LED": 2.6, "Encoder": 6}.get(name, h + 4.2 if name in BOX else 2.6)
+    dy = {"D_Schottky": 2.6, "LED": 2.6}.get(name, h + 4.2 if name in BOX else 2.6)
     if name == "NMOS": px, ry, vy = x + 5.5, y - 1.2, y + 1.2
-    elif name in ("R", "C", "L", "Fuse", "Polyfuse", "C_Polarized", "D_Schottky", "LED", "SolderJumper", "Button"): px, ry, vy = x, y - 2.8, y + 2.9
+    elif name in ("R", "C", "L", "Fuse", "Polyfuse", "C_Polarized", "D_Schottky", "LED", "Varistor", "NTC"): px, ry, vy = x, y - 2.8, y + 2.9
     else: px, ry, vy = x, y - dy - 2.2, y - dy
     just = " (justify left)" if name == "NMOS" else ""
-    s = (f'\t(symbol (lib_id "sff:{name}") (at {x} {y} {rot}) (unit 1) (exclude_from_sim no) (in_bom {"no" if hide_ref or name == "SolderJumper" else "yes"}) '
+    s = (f'\t(symbol (lib_id "sff:{name}") (at {x} {y} {rot}) (unit 1) (exclude_from_sim no) (in_bom {"no" if hide_ref or name == "PE" else "yes"}) '
          f'(on_board yes) (dnp {"yes" if p.get("dnp") else "no"}) (uuid "{u("s", r)}")\n')
     for k, v, py, vis in (("Reference", r, ry, not hide_ref), ("Value", p["value"], vy, True), ("Footprint", p.get("fp", ""), y, False),
                           ("Datasheet", "", y, False), ("LCSC", p.get("lcsc", ""), y, False), ("MPN", p.get("mpn", ""), y, False)):
@@ -135,7 +130,7 @@ def wire(x1, y1, x2, y2):
 
 def place(p, x, y):
     name = p["sym"]; x, y = g(x), g(y)
-    rot = 90 if name in ("R", "C", "L", "Fuse", "Polyfuse", "C_Polarized") else 0
+    rot = 90 if name in ("R", "C", "L", "Fuse", "Polyfuse", "C_Polarized", "Varistor", "NTC") else 0
     symbol(p, name, x, y, rot)
     for num, (px, py, dx, dy) in pins[name].items():
         if rot == 90: sx, sy, ox, oy = x - py, y - px, -dy, -dx
@@ -159,21 +154,23 @@ blocks = {}
 for p in parts: blocks.setdefault(p["block"], []).append(p)
 order = sorted(blocks, key=lambda s: int(s.split()[0]))
 A1W, A1H = 841, 594
-col_of = {1: 0, 2: 0, 3: 0, 5: 0, 4: 1, 6: 1, 10: 1, 7: 2, 8: 3, 9: 3}
-X0 = [15, 200, 390, 625]; Wd = [175, 180, 225, 200]
+col_of = {1: 0, 3: 0, 2: 1, 4: 2, 5: 2, 8: 2, 6: 3, 7: 3}
+X0 = [15, 200, 445, 640]; Wd = [175, 230, 180, 185]
 Y = [22, 22, 22, 22]
 for b in order:
     c = col_of[int(b.split()[0])]; x0, w, y = X0[c], Wd[c], Y[c]
     text(x0, y, b.split("  ")[0] + ".  " + b.split("  ")[1]); y0 = y - 5
     y += 8
-    big = [p for p in blocks[b] if p["sym"] in BOX and p["sym"] not in ("Conn_2P", "D_TVS_Uni") or p["sym"] == "Encoder"]
+    big = [p for p in blocks[b] if p["sym"] in BOX and p["sym"] not in ("Conn_2P", "Conn_3P", "Conn_4P", "PE", "RelayNO")]
     small = [p for p in blocks[b] if p not in big]
-    if b.startswith("7"):
-        for k in range(12):                       # one row per output channel
-            q = small[k * 6:k * 6 + 6]
-            yy = y + 8 + k * 25
-            for p, dx in zip(q, (18, 100, 62, 62, 145, 185)): place(p, x0 + dx, yy + (8 if p is q[3] else -3 if p is q[2] else 0))
-        y += 12 * 25 + 8
+    if b.startswith("2"):
+        for k in range(1, 8):                     # one row per relay
+            row = [p for p in small if p["tag"] in (f"K{k}", f"RT{k}", f"D_K{k}", f"Q_K{k}", f"RG_K{k}", f"RL_K{k}", f"LD_K{k}")]
+            pos = {"K": (25, 0), "RT": (62, 0), "D_K": (95, 0), "Q_K": (125, 0), "RG_K": (155, 0), "RL_K": (182, 0), "LD_K": (212, 0)}
+            for p in row: dx, dy = pos[p["tag"][:-1]]; place(p, x0 + dx, y + 8 + (k - 1) * 24 + dy)
+        y += 7 * 24 + 4
+        for i, p in enumerate(p for p in small if p["tag"].startswith("J_")): place(p, x0 + 25 + (i % 5) * 44, y + 8 + (i // 5) * 18)
+        y += 40
     else:
         cx = x0
         rowh = 0
@@ -193,20 +190,20 @@ assert max(Y) < A1H - 10, Y
 # power flags: rails that arrive through a connector, fuse or inductor
 fx = X0[2] + 5; fy = g(Y[2] + 8)
 text(fx - 3, fy - 10, "Rail markers for the electrical rule check", 1.8)
-for i, n in enumerate(["VIN_RAW", "+12V", "+5V", "GND"]):
+for i, n in enumerate(["+5V", "IR_VCC"]):
     x = g(fx + 10 + i * 30)
     symbol(dict(ref=f"#FLG{i + 1:02d}", value="PWR_FLAG"), "PWR_FLAG", x, fy, 0, True)
     wire(x, fy, x, g(fy + 5.08))
     if n == "GND": gnd(x, g(fy + 5.08))
     body.append(f'\t(label "{n}" (at {x} {g(fy + 5.08)} 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "{u("fl", n)}"))')
-notes = ["12 V only. Mains never comes onto this board: lamps, humidifier and any other 230 V load are switched by",
-         "external DIN-rail relays with 12 V coils, in their own enclosure.",
-         "Pump gate is pulled up, so the pump runs whenever 12 V is present unless the firmware turns it off.",
-         "LAMP CUTOUT must be bridged, by a normally closed thermostat or a wire link, or no lamp relay can close."]
+notes = ["Every net that starts with M_ is at mains voltage. The board rules keep 8 mm between those and everything else.",
+         "The pump gate is pulled up, so the pump runs whenever the unit is on, unless the firmware turns it off.",
+         "LAMP CUTOUT must be bridged between pins 1 and 2, by a normally closed thermostat or a wire link, or no lamp relay can close.",
+         "0V is bonded to protective earth through H1 (M3 screw), so a fault to the low voltage side trips the residual-current device."]
 for i, s in enumerate(notes): text(fx - 3, fy + 18 + 5 * i, s, 1.8, False)
 
 embedded = "\n".join(re.sub(r'^\t\(symbol "%s"' % re.escape(n), f'\t(symbol "sff:{n}"', defs[n]) for n in sorted(used))
-sch = ("(kicad_sch\n" + HEAD + f'\t(uuid "{ROOT}")\n\t(paper "A1")\n\t(title_block (title "Strawberry grow controller") (date "2026-12-31") (rev "1") '
+sch = ("(kicad_sch\n" + HEAD + f'\t(uuid "{ROOT}")\n\t(paper "A1")\n\t(title_block (title "Strawberry grow controller") (date "2026-12-31") (rev "2") '
        '(comment 1 "Generated by controller/src/make_schematic.py from parts.py"))\n'
        "\t(lib_symbols\n" + embedded + "\n\t)\n" + "\n".join(body) + '\n\t(sheet_instances (path "/" (page "1")))\n\t(embedded_fonts no)\n)\n')
 open(f"{OUT}/controller.kicad_sch", "w").write(sch)

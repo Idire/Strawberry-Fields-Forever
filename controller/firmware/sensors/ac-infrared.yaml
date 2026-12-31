@@ -1,0 +1,21 @@
+# Portable air conditioner by infrared, with a stick-on emitter cable in the IR socket. Needs air-sht30.yaml.
+# 1. Unplug the unit from the mains, open it and power it from USB.
+# 2. Point the remote at the small black receiver (IR RX), press "on, cool, 18 degrees", and copy the "raw" code from the log below.
+# 3. Do the same for "off". If the log shows a coolix or midea code, ESPHome's coolix or midea_ir climate is better.
+# The compressor rests at least 5 minutes between starts. The unit cannot see whether the air conditioner obeyed.
+climate:
+  - platform: thermostat
+    id: ac
+    name: Air conditioner
+    sensor: air_temp
+    min_cooling_off_time: 300s
+    min_cooling_run_time: 300s
+    min_idle_time: 60s
+    cool_deadband: 1.0
+    cool_overrun: 0.5
+    default_preset: day
+    preset: [{name: day, default_target_temperature_high: 23}]
+    cool_action:
+      - remote_transmitter.transmit_raw: {carrier_frequency: 38kHz, code: [9000, -4500, 560, -560, 560]}   # replace: on
+    idle_action:
+      - remote_transmitter.transmit_raw: {carrier_frequency: 38kHz, code: [9000, -4500, 560, -1690, 560]}  # replace: off

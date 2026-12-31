@@ -1,0 +1,23 @@
+# pH: DFRobot SEN0169-V2 (the "Pro" kit, made to stay in the water) through the DFR0504 isolator, on the PH socket.
+# Calibrate with pH 7 and pH 4 solutions: read "pH probe voltage" in each and put the two values below. Until then the pH is wrong.
+sensor:
+  - platform: adc
+    id: ph_volts
+    name: pH probe voltage
+    pin: GPIO1
+    attenuation: 12db
+    accuracy_decimals: 3
+    update_interval: 10s
+    filters:
+      - multiply: 1.6667       # the board divides 0 to 5 V down to 0 to 3 V
+      - median: {window_size: 7, send_every: 3}
+  - platform: copy
+    source_id: ph_volts
+    id: ph
+    name: pH
+    unit_of_measurement: "pH"
+    accuracy_decimals: 2
+    filters:
+      - calibrate_linear:
+          - 1.500 -> 7.00
+          - 2.032 -> 4.00

@@ -9,16 +9,16 @@ from shapely.ops import unary_union
 from shapely import contains_xy
 import layout as L
 WORK = sys.argv[1]
-S = 0.1; N = int(100 / S) + 1; CLR = 0.14; EPS = 0.09; VR, VD = 0.3, 0.15
-XX, YY = np.meshgrid(np.arange(N) * S, np.arange(N) * S)
+S = 0.1; NX = int(L.W / S) + 1; NY = int(L.H / S) + 1; CLR = 0.14; EPS = 0.09; VR, VD = 0.3, 0.15
+XX, YY = np.meshgrid(np.arange(NX) * S, np.arange(NY) * S)
 geo = json.load(open(f"{WORK}/geo.json"))
 
 
 def raster(g):
-    m = np.zeros((N, N), bool)
+    m = np.zeros((NY, NX), bool)
     if g.is_empty: return m
     x0, y0, x1, y1 = g.bounds
-    a, b, c, d = max(0, int(x0 / S)), min(N, int(x1 / S) + 2), max(0, int(y0 / S)), min(N, int(y1 / S) + 2)
+    a, b, c, d = max(0, int(x0 / S)), min(NX, int(x1 / S) + 2), max(0, int(y0 / S)), min(NY, int(y1 / S) + 2)
     if a < b and c < d: m[c:d, a:b] = contains_xy(g, XX[c:d, a:b], YY[c:d, a:b])
     return m
 
@@ -49,41 +49,41 @@ for n, l, w, pts in L.TRK: get(n)[l].append(LineString(pts).buffer(w / 2))
 for n, pol in L.FPOLY: get(n)["F"].append(Polygon(pol))
 for n, x, y in L.VIA:
     g = get(n); g["F"].append(Point(x, y).buffer(VR)); g["B"].append(Point(x, y).buffer(VR)); g["links"].append((x, y)); drills.append((x, y, VD))
-keep = raster(Polygon(L.KEEPOUT))
+keep = raster(Polygon(L.KEEPOUT)); lv = raster(Polygon(L.LV)); hv = ~lv
 region = {n: Polygon(p).buffer(-.5) for n, p in L.IN2}
-region["+3V3"] = box(.4, .4, 99.6, 61.2).buffer(-.5).difference(unary_union([Polygon(L.KEEPOUT).buffer(.6), Polygon(dict(L.IN2)["+12V"]).buffer(.7)]))
-region["GND"] = box(.9, .9, 99.1, 99.1).difference(Polygon(L.KEEPOUT).buffer(.6))
+region["+3V3"] = Polygon(L.V33).buffer(-.5).difference(Polygon(L.KEEPOUT).buffer(.6))
+region["GND"] = Polygon(L.LV).buffer(-.5).difference(Polygon(L.KEEPOUT).buffer(.6))
 REG = {n: raster(g) for n, g in region.items()}
 fixed = {n: (raster(unary_union(g["F"])), raster(unary_union(g["B"]))) for n, g in nets.items()}
 smdD = edt(~raster(unary_union(smd)))
-edge = np.minimum(np.minimum(XX, 100 - XX), np.minimum(YY, 100 - YY))
-real = [n for n in nets if not n.startswith("__")]
-W = {n: L.WIDTH.get(n, .6 if n in ("+12V", "12V_PUMP", "12V_FAN") else .25 if n in ("GND", "+3V3") else .2) for n in real}
-cnt = np.zeros((2, N, N), np.int16)
+edge = edt(lv)
+real = [n for n in nets if not n.startswith(("__", "M_"))]      # mains copper is fixed in layout.py
+W = {n: L.WIDTH.get(n, .6 if n == "+12V" else .25 if n in ("GND", "+3V3") else .2) for n in real}
+cnt = np.zeros((2, NY, NX), np.int16)
 for a, b in fixed.values(): cnt[0] += a; cnt[1] += b
 
 routes = {n: [] for n in real}   # list of (paths, vias, rasterF, rasterB)
-hist = np.zeros((2, N, N), np.float32)
+hist = np.zeros((2, NY, NX), np.float32)
 
 
 @njit(cache=True)
 def astar(src, tgt, ok, cost, viaok, viacost, bb, plane):
-    N = src.shape[1]; INF = 1e18
-    dist = np.full(2 * N * N, INF); prev = np.full(2 * N * N, -1, np.int64); done = np.zeros(2 * N * N, np.uint8)
+    NY, NX = src.shape[1:]; A = NY * NX; INF = 1e18
+    dist = np.full(2 * A, INF); prev = np.full(2 * A, -1, np.int64); done = np.zeros(2 * A, np.uint8)
     h = [(0.0, 0.0, 0)]; h.pop()
     def H(y, x):
         if plane: return 0.0
         dy = max(bb[0] - y, 0, y - bb[1]); dx = max(bb[2] - x, 0, x - bb[3])
         return max(dx, dy) + 0.4142 * min(dx, dy)
     for l in range(2):
-        for y in range(N):
-            for x in range(N):
+        for y in range(NY):
+            for x in range(NX):
                 if src[l, y, x]:
-                    i = l * N * N + y * N + x; dist[i] = 0; heapq.heappush(h, (H(y, x), 0.0, i))
+                    i = l * A + y * NX + x; dist[i] = 0; heapq.heappush(h, (H(y, x), 0.0, i))
     while h:
         f, g0, i = heapq.heappop(h)
         if done[i]: continue
-        done[i] = 1; l = i // (N * N); r = i % (N * N); y = r // N; x = r % N; g = dist[i]
+        done[i] = 1; l = i // A; r = i % A; y = r // NX; x = r % NX; g = dist[i]
         if tgt[l, y, x] and not src[l, y, x]:
             out = [i]
             while prev[out[-1]] >= 0: out.append(prev[out[-1]])
@@ -96,11 +96,11 @@ def astar(src, tgt, ok, cost, viaok, viacost, bb, plane):
             for dx in (-1, 0, 1):
                 if dy == 0 and dx == 0: continue
                 yy = y + dy; xx = x + dx
-                if yy < 0 or xx < 0 or yy >= N or xx >= N or not ok[l, yy, xx]: continue
-                ng = g + (1.4142 if dy and dx else 1.0) * cost[l, yy, xx]; j = l * N * N + yy * N + xx
+                if yy < 0 or xx < 0 or yy >= NY or xx >= NX or not ok[l, yy, xx]: continue
+                ng = g + (1.4142 if dy and dx else 1.0) * cost[l, yy, xx]; j = l * A + yy * NX + xx
                 if ng < dist[j]: dist[j] = ng; prev[j] = i; heapq.heappush(h, (ng + H(yy, xx), ng, j))
         if viaok[y, x] and not plane:
-            j = (1 - l) * N * N + r; ng = g + viacost
+            j = (1 - l) * A + r; ng = g + viacost
             if ng < dist[j]: dist[j] = ng; prev[j] = i; heapq.heappush(h, (ng + H(y, x), ng, j))
     return [-1], INF
 
@@ -127,7 +127,7 @@ def comps(n):
 
 
 def soft_map(n):
-    soft = np.zeros((2, N, N), bool)
+    soft = np.zeros((2, NY, NX), bool)
     for m in real:
         if m == n: continue
         for _, _, a, b in routes[m]: soft[0] |= a; soft[1] |= b
@@ -138,7 +138,7 @@ def allv():
     return [v for r in routes.values() for q in r for v in q[1]]
 
 
-DBASE = np.zeros((N, N), bool)
+DBASE = np.zeros((NY, NX), bool)
 def disc(m, x, y, r):
     a, b, c, d = max(0, int((x - r) / S)), int((x + r) / S) + 2, max(0, int((y - r) / S)), int((y + r) / S) + 2
     m[c:d, a:b] |= (XX[c:d, a:b] - x) ** 2 + (YY[c:d, a:b] - y) ** 2 < r * r
@@ -154,14 +154,14 @@ def drillmap():
 DH = {}
 def hard_dist(n):
     if n not in DH:
-        h = np.stack([cnt[k] - fixed[n][k] > 0 for k in (0, 1)]); h[:, keep] = True
+        h = np.stack([cnt[k] - fixed[n][k] > 0 for k in (0, 1)]); h[:, keep | hv] = True
         DH[n] = np.stack([edt(~h[k]) for k in (0, 1)]).astype(np.float32)
     return DH[n]
 
 
-LOCK = {"USB_DN", "USB_DP", "FB", "COMP", "BOOT"}
+LOCK = {"FB", "COMP", "BOOT"}
 def lockmap():
-    m = np.zeros((2, N, N), bool)
+    m = np.zeros((2, NY, NX), bool)
     for q in LOCK:
         for _, _, a, b in routes.get(q, []): m[0] |= a; m[1] |= b
     return m
@@ -196,13 +196,13 @@ def route(n):
     src = np.stack([lf == s, lb == s])
     if plane:
         tgt = np.stack([lf == pl, lb == pl]) if pl else np.zeros_like(src)
-        bb = (0, N, 0, N)
+        bb = (0, NY, 0, NX)
     else:
         tgt = own & ~src; q = np.argwhere(tgt.any(0)); bb = (*[int(v) for v in (q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max())],)
     path, c = astar(src, tgt, ok | own, cost.astype(np.float64), viaok, 12.0, bb, plane)
     if path[0] < 0:
         return "fail"
-    pts = [(int(i // (N * N)), (i % (N * N)) % N, (i % (N * N)) // N) for i in path][::-1]
+    pts = [(int(i // (NY * NX)), (i % (NY * NX)) % NX, (i % (NY * NX)) // NX) for i in path][::-1]
     vias, segs, cur = [], [], [pts[0]]
     for a, bq in zip(pts, pts[1:]):
         if a[0] != bq[0]: segs.append(cur); vias.append((round(a[1] * S, 2), round(a[2] * S, 2))); cur = [bq]
@@ -236,8 +236,8 @@ def route(n):
 t0 = time.time(); PEN = 12.0
 def span(n):
     g = unary_union(nets[n]["F"] + nets[n]["B"]).bounds; return (g[2] - g[0]) + (g[3] - g[1])
-first = ["BOOT", "SW", "FB", "COMP", "COMP_Z", "SS", "USB_DN", "USB_DP", "BUCK_OUT"]
-queue = first + sorted([n for n in real if n not in first and n not in REG], key=span) + sorted([n for n in real if n in REG], key=lambda n: n != "12V_LAMP")
+first = ["BOOT", "SW", "FB", "COMP", "COMP_Z", "SS", "BUCK_OUT"]
+queue = first + sorted([n for n in real if n not in first and n not in REG], key=span) + sorted([n for n in real if n in REG], key=lambda n: n != "+12V")
 fails = {}; steps = 0
 import os, pickle
 STATE = f"{WORK}/route_state.pkl"
@@ -256,12 +256,12 @@ while queue and time.time() - t0 < 100:
 pickle.dump((routes, hist, queue), open(STATE, "wb"))
 print(f"{steps} connections in {time.time() - t0:.0f}s, failures: {fails}, open queue: {queue}")
 # ground stitching wherever there is room
-allc = np.stack([cnt[0] > 0, cnt[1] > 0]); allc[:, keep] = True
+allc = np.stack([cnt[0] > 0, cnt[1] > 0]); allc[:, keep | hv] = True
 for r in routes.values():
     for _, _, a, b in r: allc[0] |= a; allc[1] |= b
 d = np.minimum(*[edt(~allc[k]) for k in (0, 1)]); dm = drillmap(); st = []
-for y in np.arange(3, 98, 4.0):
-    for x in np.arange(3, 98, 4.0):
+for y in np.arange(3, L.H - 2, 4.0):
+    for x in np.arange(3, L.W - 2, 4.0):
         i, j = int(round(y / S)), int(round(x / S))
         if d[i, j] > .7 and not dm[i, j] and REG["GND"][i, j]: st.append((round(float(x), 2), round(float(y), 2)))
 json.dump(dict(tracks=[(n, l, W[n], k) for n, r in routes.items() for o, *_ in r for l, k in o],

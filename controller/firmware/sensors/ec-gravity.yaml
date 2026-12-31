@@ -1,0 +1,27 @@
+# Salinity (EC): DFRobot SEN0451, a probe made to stay in the water, on the EC socket. Range 0 to 2.2 mS/cm.
+# Add water-temperature.yaml too, because EC changes about 2% per degree.
+# Calibrate: read "EC probe voltage" in two solutions of known EC and put both pairs below (volts -> mS/cm at 25 degrees).
+sensor:
+  - platform: adc
+    id: ec_volts
+    name: EC probe voltage
+    pin: GPIO2
+    attenuation: 12db
+    accuracy_decimals: 3
+    update_interval: 10s
+    filters:
+      - multiply: 1.6667       # the board divides 0 to 5 V down to 0 to 3 V
+      - median: {window_size: 7, send_every: 3}
+  - platform: copy
+    source_id: ec_volts
+    id: ec
+    name: Water EC
+    unit_of_measurement: "mS/cm"
+    accuracy_decimals: 2
+    filters:
+      - calibrate_linear:      # a guess from the probe's range, wrong until you calibrate
+          - 0.0 -> 0.0
+          - 3.0 -> 2.2
+      - lambda: |-
+          float t = id(water_temp).has_state() && !std::isnan(id(water_temp).state) ? id(water_temp).state : 25.0f;
+          return x / (1.0f + 0.02f * (t - 25.0f));
