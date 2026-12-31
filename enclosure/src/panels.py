@@ -19,7 +19,10 @@ Z_TRAY = TOP-46        # underside of the lamp tray
 TANK_H = 320
 LAMPS_X = [136, 278, 420, 562, 704]
 LAMPS_Y = [55, 145, 235, 325]
-LAMP_PILOT = 6         # pilot only, final bore depends on the socket
+LAMP_CABLE = 12        # cable hole behind each surface-mount E27 holder
+SOCKET_D, SOCKET_H = 88, 60  # LARGEST holder that fits, real size not measured
+BULB_OUT = 82          # 107 long A60 bulb, about 25 of it inside the holder
+SCREW_PITCH = None     # set to the holder's screw spacing to add the screw holes
 # group for each (column,row): every group reaches both ends and all rows
 GROUP = lambda c, r: (2*c+r) % 4 + 1
 CHUTE = (40, 300, 42)  # x, y, spacing of the two planter tails
@@ -114,10 +117,12 @@ def build():
     # 4 lamp compartment
     for nm, o, u, n in (('Left lamp rail', (10.5, 13, Z_TRAY-3), 'y', 'x'), ('Right lamp rail', (829.5, 335, Z_TRAY-3), '-y', '-x')):
         add(nm, o, u, 'z', n, 322, 25, [('v0', 70, 0, 322)], note='Lamp tray slides on the 70 leg.')
-    lh = [(x-64, y-6.5, LAMP_PILOT) for x in LAMPS_X for y in LAMPS_Y]
+    lh = [(x-64, y-6.5, LAMP_CABLE) for x in LAMPS_X for y in LAMPS_Y]
+    if SCREW_PITCH:
+        lh += [(x-64+i*SCREW_PITCH/2, y-6.5, 4.3) for x in LAMPS_X for y in LAMPS_Y for i in (-1, 1)]
     add('Lamp tray', (64, 6.5, Z_TRAY), 'x', 'y', 'z', 712, 365.5,
         [('u0', 20, 0, 365.5), ('u1', 20, 0, 365.5), ('v0', 20, 3.5, 708.5), ('v1', 20, 3.5, 708.5)],
-        holes=lh, note='DO NOT CUT until the socket bore is known. 6 mm pilots only.', color='#D9B64A')
+        holes=lh, note='Cable holes only. Mark the screw holes from the lamp holder. Holder base 88 mm at most.', color='#D9B64A')
     add('Lamp fascia', (48, 6.5, Z_WIN+1), 'x', 'z', '-y', 744, 178,
         holes=[(x-48, 166, r) for x in (90, 255, 420, 585, 750)], note='Flat. Rivets to the lamp tray front fold.', color='#235F55')
     # 5 door

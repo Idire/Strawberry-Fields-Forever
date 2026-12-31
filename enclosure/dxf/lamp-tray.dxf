@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461406.6723726853
+2461406.674189815
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461406.6723726853
+2461406.674189815
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{EE0AD89F-A215-44FB-8B55-544C060DAF5C}
+{171462CF-1D9F-4D0F-9410-4F7BB6070178}
   9
 $VERSIONGUID
   2
-{B9D3DB8A-5ACA-48C3-8437-33843A14EAB1}
+{F6CB220C-EFB0-401B-87B6-100519E540A5}
   9
 $EXTNAMES
 290
@@ -5483,7 +5483,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5503,7 +5503,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5523,7 +5523,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5543,7 +5543,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5563,7 +5563,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5583,7 +5583,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5603,7 +5603,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5623,7 +5623,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5643,7 +5643,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5663,7 +5663,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5683,7 +5683,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5703,7 +5703,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5723,7 +5723,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5743,7 +5743,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5763,7 +5763,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5783,7 +5783,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5803,7 +5803,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5823,7 +5823,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5843,7 +5843,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 CIRCLE
   5
@@ -5863,7 +5863,7 @@ AcDbCircle
  30
 0.0
  40
-3.0
+6.0
   0
 TEXT
   5
@@ -6997,7 +6997,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T16:08:13.435512+00:00
+1.4.5 @ 2026-12-31T16:10:50.759580+00:00
   0
 VISUALSTYLE
   5
@@ -7709,7 +7709,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-31T16:08:13.440425+00:00
+1.4.5 @ 2026-12-31T16:10:50.765052+00:00
   0
 ENDSEC
   0

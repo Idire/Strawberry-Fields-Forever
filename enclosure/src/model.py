@@ -51,10 +51,11 @@ with sc.headless() as d:
     bx('Shelf chamber', [x-22, y-c/2, -5], [x+22, y+c/2, 5], op='cut')
     for e in (-1, 1): cy('Shelf chamber', [x, y+e*c/2, -5], 44, 10, op='cut')
     cy('Shelf chamber', [*HOSE, -5], 25, 10, op='cut')
-    # lamps: 60 x 107 bulb envelope and an assumed 30 mm socket drop
+    # lamps: 60 mm bulb below the largest holder that fits
     for (a, xx), (b, yy) in itertools.product(enumerate(LAMPS_X), enumerate(LAMPS_Y)):
         g = GROUP(a, b); n = f'Lamp {a+1}{b+1} group {g}'
-        cy(n, [xx, yy, Z_TRAY-137], 60, 137, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])
+        cy(n, [xx, yy, Z_TRAY-SOCKET_H-BULB_OUT], 60, BULB_OUT+SOCKET_H, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])
+        cy(n, [xx, yy, Z_TRAY-25], SOCKET_D, 25, op='join')
     own = [b['name'] for b in d.measure(summary=True)['bodies']]
     for k, v in cols.items(): C.appearance.assign(bodies=v, color=k, **({'opacity': .35} if k == CLEAR else {}))
     plant = []

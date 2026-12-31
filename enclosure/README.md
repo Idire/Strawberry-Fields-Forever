@@ -15,7 +15,8 @@ A chamber of 3 mm aluminium sandwich panel on one shelf of an IKEA BROR (85 × 4
 | Visible width of a front post | 40 mm, at most 48 | The 744 mm door sits between the posts. |
 | Flat shelf top | 840 × 390 mm | The box footprint is 832 × 384. |
 | Clear height above the tank shelf | about 550 mm | Sets the chute length. |
-| Lamp socket: base type, voltage, bore, fixing, height | **unknown** | Sets the 20 holes in the lamp tray, and all the lamp wiring. |
+| Lamp holder base diameter and height | at most 88 mm and 60 mm | Rows are 90 mm apart. A 107 mm bulb then clears the window by 10 mm. |
+| Lamp holder marking | rated 250 V, at least 10 W LED load | The listing shows an E27 thread but no rating. |
 | Tank outside size | 400 × 300 × 320 mm | Sets the tank lid. |
 
 IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. Its assembly drawings show angle posts with fixed hooks. Scaled from IKEA's product photo, the hooks are about 200 mm apart. That gives 750 mm clear with the shelves 800 apart, and 550 mm with them 600 apart. Both are estimates. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
@@ -40,6 +41,8 @@ IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 
 | Ø38, left and right | 195, 444 and 290, 260 | Fresh air fan and filtered inlet |
 
 ## Lamps
+
+The holders are white surface-mount E27, 20 pieces, screwed to the underside of the lamp tray with the bulbs pointing down.
 
 Four groups of five, spread so that each group covers the whole bed. Group = (2 × column + row) mod 4 + 1, counting columns from the left and rows from the front, both from 0. Limit: 10 W per bulb, 50 W per group.
 
@@ -71,7 +74,7 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 This is a metal box next to water. Have a qualified electrician check the mains side before it is powered.
 
 1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber, the tank or the planter.
-2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Terminals must fit in the 40 mm above the lamp tray.
+2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Joints must fit in the 40 mm above the lamp tray. The holders' backs are open in the listing's style of base, so put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, and keep the screw tips clear of the wiring. Do not use a holder that has no voltage marking.
 3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
 4. Unplug before removing the fascia.
 5. Fit two thermal cutouts in the lamp compartment: a normally closed one in the controller's 12 V lamp relay loop, and a one-shot or manual-reset one in the mains feed. The bulbs checked are rated to 40 °C ambient.
@@ -84,7 +87,7 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 - Layers: `CUT` outline, `HOLES`, `V_GROOVE_90` groove centre lines, `TEXT` not cut. All parts are drawn from the groove face, which becomes the inside.
 - V-groove: 90° cutter with a flat tip of about 2 mm, leaving the outer skin plus about 0.3 mm of core. All folds are 90°.
 - Fold lines sit at the outside size. **Fold a 100 mm test strip first** and compare its outside size with the drawing, because the exact allowance depends on the cutter and panel.
-- **Do not cut the lamp tray** until the socket is measured. Remove it from the nested file. Its 6 mm holes are only pilots.
+- The lamp tray has one 12 mm cable hole per holder. Mark and drill the two screw holes through each holder, or set `SCREW_PITCH` in `panels.py` and regenerate.
 - Rivet holes (4.2 mm) are in one part of each pair. Drill through into the other at assembly, then seal.
 - Shelf: use `dxf/shelf-drilling-template.dxf`. Drill two 44 mm holes 42 mm apart, saw out the points between them, and drill one 25 mm hole. Paint and edge-trim the cuts.
 
