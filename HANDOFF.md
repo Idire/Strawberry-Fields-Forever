@@ -16,13 +16,14 @@ Earlier designs used many separate parts, screws and seals. V3 consolidated thes
 | Decks rested loose | Two posts on the tray walls engage slots in each deck |
 | Ø22 rigid neck | Ø36 neck. A 12-wide roofed spout reaches in to radius 12, leaving 30 clear on that axis |
 | Turn and drop supply grooves only 4.1 and 4.2 deep at their start | 5.6 and 4.9 deep |
+| 0.2 wall between the supply groove and each outlet landing, which slicers drop | 1.6 wall. No wall in any part is under 1.2, two lines of a 0.6 nozzle |
 
 Hollowing the Root turn was tried and dropped. At 15% infill it saved about 45 g of 1 kg, added print time and put long bridges under a watertight floor.
 
 ## Water path
 
-1. A single pump in the tank on the shelf below feeds the rear left through the Ø12 inlet in the Source shade. Set it to 1.0 L/min, 1.2 at most. The 16-wide supply groove falls 1% along the rear run, crosses the short right connector and returns along the front. Removable keyed shades cover the grooves.
-2. Side taps aim a small dribble at each basket below the crown. At 1.0 L/min the estimate is 50 to 74 mL/min per tap and 630 mL/min of bulk flow at the front-left drop. This comes from a hand calculation in src/flow.py, not a test. All six taps remain present with the spare blank installed.
+1. A single pump in the tank on the shelf below feeds the rear left through the Ø12 inlet in the Source shade. Set it to 1.0 L/min, 1.2 at most. The 15.2-wide supply groove falls 1% along the rear run, crosses the short right connector and returns along the front. Removable keyed shades cover the grooves.
+2. Side taps aim a small dribble at each basket below the crown. At 1.0 L/min the estimate is 51 to 80 mL/min per tap and 610 mL/min of bulk flow at the front-left drop. This comes from a hand calculation in src/flow.py, not a test. All six taps remain present with the spare blank installed.
 3. The lower film runs the opposite way at 2% on the straight sections. From front left it flows right, crosses the short stepped turn, then travels left through the rear roots to the Ø22 drain. If the drain guard clogs, the water rises 5.6 and leaves through the overflow. The lower laps and upper drops are directional. They rely on open drainage and cannot hold pressure or backed-up water.
 4. Both tails empty into the enclosure's chute and fall into the tank on the shelf below, which is the only planned oxygenation. Oxygen transfer is unmeasured. The tank, pump, chute, floor tray, lighting and controls belong to the enclosure and electronics work.
 
@@ -45,7 +46,7 @@ The named CAD parameters are DrainBore 22 (tails), InletBore 12, TapWidth 2.4, B
 
 ## Build and assembly
 
-23 printed pieces comprise three trays, four saddles, three decks, three shades, six baskets, two drain tails and two root guards. Supply five split soft collars and one blank separately. The four plates have 4, 4, 11 and 4 parts respectively. Maximum print height is approximately 148 on plate 2. PrusaSlicer at 0.2 layers, 3 walls and 15% infill gives about 2.9 kg of PETG and 222 hours with default speeds, without supports. It flags the Root turn as having a thin fragile part. Check slicer margins, bridging and warping. Preserve orientations, especially the corrected slopes of the left trays, the saddles on their sides and the guards and tails upside down. Choose opaque material and confirm actual light blocking.
+23 printed pieces comprise three trays, four saddles, three decks, three shades, six baskets, two drain tails and two root guards. Supply five split soft collars and one blank separately. The four plates have 4, 4, 11 and 4 parts respectively. Maximum print height is approximately 148 on plate 2. PrusaSlicer at 0.2 layers, 3 walls and 15% infill gives about 2.9 kg of PETG and 222 hours with default speeds and a 0.4 nozzle, without supports. A 0.6 nozzle with 0.3 layers and 2 walls gives about 3.2 kg and 125 hours. It flags the Root turn as having a thin fragile part. Check slicer margins, bridging and warping. Preserve orientations, especially the corrected slopes of the left trays, the saddles on their sides and the guards and tails upside down. Choose opaque material and confirm actual light blocking.
 
 1. Place saddles 1–4 with centres at X 76, 393, 495 and 765 on a level base. The taller supports of the left pair face front. 
 2. Seat the rear Drain tray first. Drop a tail into each hole at (40,321) and (40,279), then a guard over each. The hole at Y 279 is the overflow. Nest the Root turn over it, then the front Upper root tray over the turn. Check the 24 mm overlap zones. Keep discharge edges unobstructed.
@@ -55,8 +56,8 @@ The named CAD parameters are DrainBore 22 (tails), InletBore 12, TapWidth 2.4, B
 
 ## Evidence and next experiments
 
-The headless rebuild reopened with 258 features, zero compute errors, 29 closed solids including inserts, zero interfering pairs and zero unchecked pairs. SolidCraft reports narrow triangles on the three decks during 3MF export. The mesh checks confirm enclosed volumes and plate fit. src/flow.py measures the slopes, sills, lap gaps, overflow levels and post engagement in the table above. Inspect the Turn deck in the slicer before printing.
+The headless rebuild reopened with 258 features, zero compute errors, 29 closed solids including inserts, zero interfering pairs and zero unchecked pairs. SolidCraft reports narrow triangles on the three decks during 3MF export. The mesh checks confirm enclosed volumes and plate fit. src/walls.py finds no wall under 1.2. src/flow.py measures the slopes, sills, lap gaps, overflow levels and post engagement in the table above. Inspect the Turn deck in the slicer before printing.
 
-1. First print v5/Test/Test-plate.3mf, about 90 g. It is socket 6 with its basket, groove and shade, cut from the model by src/testpiece.py. Fit a foam collar, rest the deck level over a tub at least 60 deep and pour water into the closed end of the groove. At 685 mL/min, the flow estimated to reach this socket in the full planter, expect about 50 mL/min through the basket. Verify insertion, the nominal 0.6 gap from lip to rim, that the collar stays dry, that no water runs outside the ring, and stray light.
+1. First print v5/Test/Test-plate.3mf, about 90 g. It is socket 6 with its basket, groove and shade, cut from the model by src/testpiece.py. Fit a foam collar, rest the deck level over a tub at least 60 deep and pour water into the closed end of the groove. At 665 mL/min, the flow estimated to reach this socket in the full planter, expect about 50 mL/min through the basket. Verify insertion, the nominal 0.6 gap from lip to rim, that the collar stays dry, that no water runs outside the ring, and stray light.
 2. In secondary containment, run clean water through the whole assembly. Record pump head and flow, delivery at each tap, bulk flow at the drop, film depth and wetting at both overlaps. Block the main drain guard and confirm that the overflow carries the full flow without a spill. Check for pooling, splash, leakage, blocked outlets, pump stops, restart and reservoir drain-back capacity.
 3. Measure dissolved oxygen and temperature at supply and return under representative conditions. Verify oxygenation before relying on passive aeration. Track root intrusion and whether mature baskets can still be removed without damaging shared roots.

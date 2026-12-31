@@ -31,7 +31,7 @@ taps = [('Source deck', 105, 300, 1, 142.5), ('Source deck', 355, 300, 1, 142.5)
 sills = []
 for i, (n, x, y, s, z) in enumerate(taps, 1):
     floor = hits(n, x+6, y-44*s)[0]
-    sill = hits(n, x, y-35.9*s)[0]
+    sill = hits(n, x, y-36.6*s)[0]
     landing = hits(n, x, y-33.2*s)[0]
     ok(f'Tap {i} sill above groove floor', sill-floor, .4, .6)
     ok(f'Tap {i} fall to landing', sill-landing, .4)
@@ -70,8 +70,8 @@ def weir(b, h): return 1.77*b*max(h, 0)**1.5*6e7
 def depth(q):
     lo, hi = 0, .03
     for _ in range(50):
-        h = (lo+hi)/2; a = .016*h
-        if 100*a*(a/(.016+2*h))**(2/3)*.1*6e7 < q: lo = h
+        h = (lo+hi)/2; a = .0152*h
+        if 100*a*(a/(.0152+2*h))**(2/3)*.1*6e7 < q: lo = h
         else: hi = h
     return h
 starts = [160-hits('Source deck', 30, 256)[0], 137.6-hits('Turn deck', 445, 256)[0], 114.2-hits('Drop deck', 430, 134)[0]]

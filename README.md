@@ -23,12 +23,13 @@ python3 -m venv .venv
 python -m pip install -r requirements.txt
 python src/check.py v5
 python src/flow.py v5
+python src/walls.py v5/export.3mf
 mkdir build
 cd build
 python ../src/design.py && python ../src/pack.py && python ../src/finish.py
-python ../src/check.py . && python ../src/flow.py .
+python ../src/check.py . && python ../src/flow.py . && python ../src/walls.py export.3mf
 ```
 
-The three generators write to the current directory. They create the native model, STEP, assembly mesh, two renders, oriented STLs, four plates, layout PDF and a print ZIP. The ZIP is generated on demand to avoid storing duplicates. File metadata can vary between builds. Compare geometry and inspection results. `flow.py` measures slopes, outlet heights, lap gaps and overflow levels on the mesh, and estimates the flow split. Both checkers use Python assertions, so run them without optimization.
+The three generators write to the current directory. They create the native model, STEP, assembly mesh, two renders, oriented STLs, four plates, layout PDF and a print ZIP. The ZIP is generated on demand to avoid storing duplicates. File metadata can vary between builds. Compare geometry and inspection results. `flow.py` measures slopes, outlet heights, lap gaps and overflow levels on the mesh, and estimates the flow split. `walls.py` lists walls too thin for a 0.6 nozzle. The first two use Python assertions, so run them without optimization.
 
-To review prints without the CAD runtime, install the packages from requirements.txt except solidcraft and run only the two checkers on v5.
+To review prints without the CAD runtime, install the packages from requirements.txt except solidcraft and run only the three checkers on v5.
