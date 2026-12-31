@@ -75,7 +75,12 @@ Estimates, assuming 14.5 µmol/s per 1000 lm, 8% window loss and 60% of the ligh
 | 3 | 15 | 75 W | about 320 | €27.92 (16 bulbs) |
 | 4 | 20 | 100 W | about 425 | €34.90 |
 
-With two groups, use 1 and 4 or 2 and 3. Both pairs keep all six plant positions within about 7% of the average in a simple light model.
+**Put the first ten bulbs in groups 1 and 4.** The controller turns groups on in the order 1, 4, 2, 3, two by default, so bulbs in 2 and 3 alone would stay dark. Seen from the front, groups 1 and 4 are:
+
+- Columns 1, 3 and 5: the front and rear sockets.
+- Columns 2 and 4: the two middle sockets.
+
+In a simple light model this keeps all six plant positions within about 7% of the average.
 
 Cost of about 8,000 lm for 16 hours a day, with electricity assumed at €0.17 per kWh:
 
