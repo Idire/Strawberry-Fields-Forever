@@ -83,14 +83,14 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 
 ## Water
 
-- Pump: 12 V submersible, about 240 L/h and 3 m rated. The planter wants 1.0 L/min (1.2 maximum) at 0.6 to 0.8 m of lift.
+- Pump: the 230 V JN-500 already bought (600 L/h, 1.25 m rated), with a valve and a branch that returns the surplus to the tank. See [the controller guide](../controller/README.md#which-pump). The planter wants 1.0 L/min (1.2 maximum) at 0.6 to 0.8 m of lift.
 - The drop is estimated to remove about 20% of the oxygen shortfall on each pass, or about half per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
 
 ## Electrical safety
 
 This is a metal box next to water. Have a qualified electrician check the mains side before it is powered.
 
-1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber, the tank or the planter.
+1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber or the planter. The one exception to low voltage near the water is the 230 V pump in the tank, so **unplug it before putting a hand in the water**.
 2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Joints must fit in the 40 mm above the lamp tray. The holders' backs are open in the listing's style of base, so put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, and keep the screw tips clear of the wiring. Do not use a holder that has no voltage marking.
 3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
 4. Unplug before removing the fascia.
