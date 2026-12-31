@@ -27,8 +27,8 @@ cut(n,27.6,440,9.5,124.8,6,150)
 # empty into the enclosure's chute.
 DS=40;DF=F(0,DS);CREST=2.0
 add(n,26.5,17.5,-5,127,DS-17.5,DF+.02*(DS-17.5)+5,0,top=-.02*(DS-17.5)) # end floor falls to the drain
-hole(n,69,DS,-12,26.6,20);hole(n,69,DS,DF-1.4,40,10)
-cyl(n,111,DS,DF-1.4,34,CREST-DF,op='join');hole(n,111,DS,-12,26.6,20)
+hole(n,69,DS,-12,26.6,20);hole(n,69,DS,DF-1.2,40,10)
+cyl(n,111,DS,DF-1.2,34,CREST-DF,op='join');hole(n,111,DS,-12,26.6,20)
 def key(n,a,y,floor,seat,wall):
  # Post on the tray wall that rises through a slot in the deck. wall is -1 (rear) or 1 (front).
  add(n,a-1.5 if wall<0 else a,y,floor-1,5.1,10,seat-floor+1)
@@ -63,6 +63,7 @@ for i,y in enumerate([69,386,488,758]):
 R=142.5;U=119;B=100;SILL=.5
 def side(a,d,w):return a+d if a==90 else a-d-w
 sites=[(90,105,R),(90,355,R),(90,704,U),(300,572,U),(300,280,B),(300,160,B)]
+GO,GW=37.4,15.2 # supply groove offset and width. Leaves a 1.6 wall at the water gate and 1.8 outside.
 def run(n,a,y,l,z,h,ys,keys,floor):
  # floor(s) is the supply groove floor. Every tap sill sits SILL above it.
  for j in ys:
@@ -88,8 +89,8 @@ for a,z,h,Y,keys in [(90,R,17.5,[105,355],[61,393]),(300,B,14.2,[160,280],[64,38
  block(n,25 if a==90 else 235,16,z-2.4,130,428,2.4,c=sage)
  run(n,a,16,428,z,h,Y,keys,lambda y:G(0 if a==90 else 3,y))
  for y in (100,340):slot(n,28 if a==90 else 353.4,y,z)
- cut(n,side(a,36,16),18.5,G(0 if a==90 else 3,18.5),16,423,25,-4.23 if a==90 else 4.23)
- cut(n,side(a,37,14),427 if a==90 else 20,z-4,14,14,22)
+ cut(n,side(a,GO,GW),18.5,G(0 if a==90 else 3,18.5),GW,423,25,-4.23 if a==90 else 4.23)
+ cut(n,side(a,38,14),427 if a==90 else 20,z-4,14,14,22)
  if a==300:
   for x in [237,360]:add(n,x,418,z-.4,2.2,26,16.5)
   add(n,238,441.8,z-.4,122,2.2,14.6)
@@ -104,11 +105,11 @@ cut(n,150,419,U-4,85,361,6)
 for a,Y in [(90,[704]),(300,[572])]:run(n,a,420,384,U,h,Y,[487,749],lambda y:G(1 if a==90 else 2,y))
 slot(n,33,560,U);slot(n,358.4,700,U)
 add(n,127,780,U-.4,136,24,h+.4)
-cut(n,126,422.5,G(1,422.5),16,378,25,-3.78)
-cut(n,248,422.5,G(2,422.5),16,378,25,3.78)
+cut(n,side(90,GO,GW),422.5,G(1,422.5),GW,378,25,-3.78)
+cut(n,side(300,GO,GW),422.5,G(2,422.5),GW,378,25,3.78)
 cut(n,133,783,128.2,62,17,21)
 cut(n,195,783,127.95,62,17,21)
-cut(n,249,425,U-4,14,14,22)
+cut(n,side(300,38,14),425,U-4,14,14,22)
 for x in [31,146.8]:add(n,x,420,U-.4,2.2,25,21)
 add(n,32,420,U-.4,116,2.2,19)
 n='Turn shade'
@@ -148,11 +149,11 @@ for i,(a,y,z) in enumerate(sites):
   cut(n,side(a,-24,24),y-.4,z+10,24,.8,11)
 for name,a,top,end in [('Drain',69,DF,-51),('Overflow',111,CREST,-51)]:
  n=name+' tail'
- cyl(n,a,DS,top-1.4,34,1.4,dark);cyl(n,a,DS,end,26,top-end-1,op='join');hole(n,a,DS,end-1,'DrainBore',top-end+2)
- n=name+' guard';b=DF-1.4 if name=='Drain' else F(0,DS+19.7)
+ cyl(n,a,DS,top-1.2,34,1.2,dark);cyl(n,a,DS,end,26,top-end-1,op='join');hole(n,a,DS,end-1,'DrainBore',top-end+2)
+ n=name+' guard';b=DF-1.2 if name=='Drain' else F(0,DS+19.7)
  cyl(n,a,DS,b,39.4,20,dark);hole(n,a,DS,b-1,34.6,19)
  for j in (-9.6,-3.2,3.2,9.6):
-  cut(n,a-21,DS+j-2,b+1.4,42,4,13.6);cut(n,a+j-2,DS-21,b+1.4,4,42,13.6)
+  cut(n,a-21,DS+j-2,b+1.2,42,4,13.8);cut(n,a+j-2,DS-21,b+1.2,4,42,13.8)
 for col,names in cols.items():send('appearance.assign',bodies=names,color=col)
 send('solid.move',bodies=list(job),origin=[0,0,0],angle='-90 deg',axis=[0,0,1],translate=[0,390,0],name='Cabinet orientation')
 def cam(y=.31,p=.75,d=792,a=[410,195,66]):return dict(fov=0,yaw=y,pitch=p,distance=d,target=a)
