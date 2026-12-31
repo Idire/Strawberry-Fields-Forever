@@ -1,0 +1,82 @@
+"""Build the assembly in headless SolidCraft and check it. Usage: model.py OUT [planter.step dz]"""
+import sys, math, itertools, solidcraft as sc
+from pathlib import Path
+from panels import *
+out = Path(sys.argv[1]).resolve(); step = sys.argv[2] if len(sys.argv) > 2 else None
+dz = float(sys.argv[3]) if step else 0
+P = build()
+CLEAR, STEEL, WHITE, TANK = '#CFE6EE', '#2B2B2B', '#F4F1E6', '#3C3F41'
+with sc.headless() as d:
+    C = d.cmd
+    def bx(n, lo, hi, op=None, col=None):
+        k = dict(corner=lo, length=hi[0]-lo[0], width=hi[1]-lo[1], height=hi[2]-lo[2])
+        if op: C.solid.box(operation=op, targets=[n], **k)
+        else: C.solid.box(body_name=n, **k); cols.setdefault(col, []).append(n)
+    def cy(n, b, dia, h, ax=(0, 0, 1), op=None, col=None):
+        k = dict(base=b, diameter=dia, height=h, axis=list(ax))
+        if op: C.solid.cylinder(operation=op, targets=[n], **k)
+        else: C.solid.cylinder(body_name=n, **k); cols.setdefault(col, []).append(n)
+    cols = {}
+    for p in P:
+        s = p.solids(); bx(p.name, *s[0], col=p.color)
+        for q in s[1:]: bx(p.name, *q, op='join')
+        for x, y, q in p.holes: cy(p.name, p.world(x, y, -1), q, T+2, p.n, op='cut')
+        for x, y, w, l in p.slots:
+            bx(p.name, *p.bbox(x-w/2, x+w/2, y-(l-w)/2, y+(l-w)/2, -1, T+1), op='cut')
+            for e in (-1, 1): cy(p.name, p.world(x, y+e*(l-w)/2, -1), w, T+2, p.n, op='cut')
+    # window, two sheets
+    bx('Window left', [11.5, 13, 590], [419.5, 377, 593], col=CLEAR); bx('Window right', [420.5, 13, 590], [828.5, 377, 593], col=CLEAR)
+    # printed chute: flange on the tray, oval tube through the shelf
+    x, y, c = CHUTE
+    def oval(n, w, z, h, op=None, col=None):
+        bx(n, [x-w/2, y-c/2, z], [x+w/2, y+c/2, z+h], op, col)
+        for e in (-1, 1): cy(n, [x, y+e*c/2, z], w, h, op='join' if op != 'cut' else 'cut')
+    oval('Drain chute', 54, 3, 2.4, col='#D67B54'); oval('Drain chute', 42.8, -122, 126, op='join'); oval('Drain chute', 38, -123, 130, op='cut')
+    # tank, simplified
+    bx('Tank 30 L', [4, 45, -450], [404, 345, -130], col=TANK); bx('Tank 30 L', [8, 49, -446], [400, 341, -129], op='cut')
+    cy('Pump', [300, 200, -446], 50, 45, col='#679787')
+    cy('Supply hose', [HOSE[0], HOSE[1], -300], 16, 480, col='#679787')
+    bx('Humidifier envelope', [600, 95, -450], [800, 295, -150], col='#B9C7C5')
+    bx('Controller envelope', [610, 60, 850], [810, 210, 920], col='#679787')
+    # BROR, simplified and assumed: 40 x 40 x 2 angle posts, 50 deep shelves
+    for i, (px, sx) in enumerate(((-5, 1), (845, -1))):
+        for j, (py, sy) in enumerate(((-5, 1), (395, -1))):
+            n = f'Post {i*2+j+1}'
+            lo = lambda a, b, s: [min(a, a+s*b), max(a, a+s*b)]
+            X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -600], [X[1], Y[1], 1300], col=STEEL)
+            X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -600], [X[1], Y[1], 1300], op='join')
+    for n, z in (('Shelf tank', -450), ('Shelf chamber', 0), ('Shelf above', 850)):
+        bx(n, [0, 0, z-50], [840, 390, z], col='#4A4A4A'); bx(n, [1.5, 1.5, z-51], [838.5, 388.5, z-1.5], op='cut')
+    bx('Shelf chamber', [x-22, y-c/2, -5], [x+22, y+c/2, 5], op='cut')
+    for e in (-1, 1): cy('Shelf chamber', [x, y+e*c/2, -5], 44, 10, op='cut')
+    cy('Shelf chamber', [*HOSE, -5], 25, 10, op='cut')
+    # lamps: 60 x 107 bulb envelope and an assumed 30 mm socket drop
+    for (a, xx), (b, yy) in itertools.product(enumerate(LAMPS_X), enumerate(LAMPS_Y)):
+        g = GROUP(a, b); n = f'Lamp {a+1}{b+1} group {g}'
+        cy(n, [xx, yy, Z_TRAY-137], 60, 137, col=['#FFF3B0', '#FFD166', '#F4A261', '#E9C46A'][g-1])
+    own = [b['name'] for b in d.measure(summary=True)['bodies']]
+    for k, v in cols.items(): C.appearance.assign(bodies=v, color=k, **({'opacity': .35} if k == CLEAR else {}))
+    plant = []
+    if step:
+        C.file.insert_step(path=str(Path(step).resolve()), translate=[0, 0, 0])
+        plant = [b['name'] for b in d.measure(summary=True)['bodies'] if b['name'] not in own]
+        C.solid.move(bodies=plant, translate=[0, 0, dz])
+        q = {b['name']: b for b in d.measure()['bodies']}; print('lowest planter point', min(q[n]['bbox']['min'][2] for n in plant), 'highest', max(q[n]['bbox']['max'][2] for n in plant))
+    r = C.inspect.interference()
+    print('bodies', len(own), '+ planter', len(plant), 'interference', r['count'], 'unchecked', r['pairs_not_checked'])
+    for q in r['interferences'][:30]: print('  ', q['a'], '/', q['b'], {k: v for k, v in q.items() if 'vol' in k})
+    m = d.measure(summary=True); print('open bodies', [b['name'] for b in m['bodies'] if not b['closed']])
+    vol = {b['name']: b for b in d.measure()['bodies']}
+    for p in P:   # model must equal the flat pattern, less the material shared at each fold
+        ex = p.cut_area()*T-sum(T*T*(b-a) for _, _, a, b in p.folds)
+        v = [vol[p.name][k] for k in vol[p.name] if k.startswith('vol')][0]
+        assert abs(v-ex) < 5e-3*ex, (p.name, v, ex)
+    print('all panel volumes match their flat patterns')
+    C.file.save(path=str(out/'BROR-enclosure.sc'))
+    C.file.export(path=str(out/'BROR-enclosure.step'), format='step', bodies=own)
+    C.file.export(path=str(out/'Drain-chute.stl'), format='stl', bodies=['Drain chute'])
+    cam = lambda y, p, D, t: dict(fov=0, yaw=y, pitch=p, distance=D, target=t)
+    kw = dict(width=1300, height=1300, grid=False, axes=False)
+    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 1750, [420, 195, 230]), **kw)
+    C.browser.visibility(visible=False, items=['Door', 'Lamp fascia', 'Tank lid', 'Post 1', 'Post 3'])
+    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 1750, [420, 195, 230]), **kw)
