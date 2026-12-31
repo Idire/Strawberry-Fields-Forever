@@ -1,4 +1,4 @@
-# CO2: Sensirion SCD41 board with a Qwiic plug, on the small I2C socket.
+# CO2: Sensirion SCD41 board on the I2C plug, with a Qwiic cable that ends in bare wires: black G, red 3V3, blue SDA, yellow SCL.
 sensor:
   - platform: scd4x
     co2: {name: CO2}

@@ -4,7 +4,7 @@ JLCPCB measures rotation and centre against its own footprint for each part. Thi
 footprint, so the angle is computed rather than guessed, and a wrong footprint shows up as a large residual.
 usage: python export_jlc.py <work dir with geo.json and ee2/> <output dir>
 """
-import csv, glob, json, math, re, sys
+import csv, glob, json, math, os, re, sys
 from collections import OrderedDict
 import numpy as np
 from parts import parts
@@ -30,9 +30,17 @@ for p in parts:
     res = np.abs((M @ a.T).T - b).max(); worst.append((round(float(res), 2), p["ref"], p["value"]))
     cpl.append((p["ref"], f"{mid[0]:.3f}mm", f"{-mid[1]:.3f}mm", "Top", int(-rot % 360)))   # y down on the board, y up for JLCPCB
     bom.setdefault(p["lcsc"], [p, []])[1].append(p["ref"])
-with open(f"{OUT}/bom.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "MPN"])
-    for c, (p, r) in bom.items(): w.writerow([p["value"], ",".join(r), p["fp"].split(":")[1], c, p["mpn"]])
-with open(f"{OUT}/placement.csv", "w", newline="") as f:
-    w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]); w.writerows(cpl)
+# Two sets: everything soldered by JLCPCB, or the easy through-hole parts left for hand soldering.
+HAND = {"TBM", "E4", "SKT", "FH", "NTC", "MOV", "IRR"}; HAND = {__import__("parts").FP[k] for k in HAND}
+def by_hand(p): return p["fp"] in HAND or p["fp"].split(":")[0] in ("Connector_JST", "Buzzer_Beeper", "Capacitor_THT")
+REF = {p["ref"]: p for p in parts}
+for name, keep in (("all-soldered", lambda p: True), ("hand-solder", lambda p: not by_hand(p))):
+    os.makedirs(f"{OUT}/{name}", exist_ok=True)
+    with open(f"{OUT}/{name}/bom.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #", "MPN"])
+        for c, (p, r) in bom.items():
+            if keep(p): w.writerow([p["value"], ",".join(r), p["fp"].split(":")[1], c, p["mpn"]])
+    with open(f"{OUT}/{name}/placement.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]); w.writerows(q for q in cpl if keep(REF[q[0]]))
+    print(name, sum(keep(REF[q[0]]) for q in cpl), "parts,", sum(keep(p) for p, _ in bom.values()), "part numbers")
 print(len(cpl), "placements,", len(bom), "part numbers"); print("largest pad differences (mm):", sorted(worst, reverse=True)[:14])

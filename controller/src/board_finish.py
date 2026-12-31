@@ -73,9 +73,9 @@ text("T4A 250V  MAIN FUSE", 124, 23.6, 1.2, w=.2); text("T2A 250V  SUPPLY FUSE",
 text("DANGER: 230 V AC. UNPLUG BEFORE OPENING.", 58, 42, 1.7, w=.3); text("DANGER: 230 V AC. UNPLUG BEFORE OPENING.", 58, 30, 2.2, pn.B_SilkS, w=.35)
 for i, n in enumerate(("LAMP1", "LAMP2", "LAMP3", "LAMP4", "PUMP", "HUMID", "SPARE")): text(n, L.XR[i], 57.4, 1)
 text("SAFETY-ISOLATED 12 V SIDE", 58, 46, 2, pn.B_SilkS)
-PIN = {"J_I2C": ("3V3", "G", "SDA", "SCL"), "J_RS1": ("12V", "G", "A", "B"), "J_RS2": ("12V", "G", "A", "B"), "J_OW": ("3V3", "DQ", "G"), "J_LVL": ("LVL", "G", "LEAK", "G"),
-       "J_CUT": ("OUT", "BACK", "G"), "J_AUX": ("12V", "1-", "2-"), "J_FAN": ("12V", "LAMP-", "AIR-", "MIX-")}
-NAME = {"J_I2C": "I2C", "J_RS1": "RS485", "J_RS2": "RS485", "J_OW": "TEMP 1-WIRE", "J_LVL": "TANK    FLOOR", "J_CUT": "LAMP CUTOUT", "J_AUX": "DOSING", "J_FAN": "FANS"}
+PIN = {"J_IR": ("5V", "IR-", "5V", "IR-"), "J_I2C": ("3V3", "G", "SDA", "SCL"), "J_RS1": ("12V", "G", "A", "B"), "J_OW": ("3V3", "DQ", "G", "G"), "J_LVL": ("LVL", "G", "LEAK", "G"),
+       "J_CUT": ("OUT", "BACK", "G", "G"), "J_AUX": ("12V", "1-", "12V", "2-"), "J_FAN": ("12V", "LAMP-", "AIR-", "MIX-")}
+NAME = {"J_IR": "IR EMITTER", "J_I2C": "I2C", "J_RS1": "RS485", "J_OW": "TEMP 1-WIRE", "J_LVL": "TANK    FLOOR", "J_CUT": "LAMP CUTOUT", "J_AUX": "DOSING", "J_FAN": "FANS"}
 for t, ps in PIN.items():
     x = L.at[t][0]
     for k, q in enumerate(ps):
@@ -84,12 +84,12 @@ for t, ps in PIN.items():
     text(NAME[t], x, 122.2, 1.1); text(NAME[t], x, 122.2, 1.1, pn.B_SilkS)
 for t, s, h in (("J_PH", "PH", 1.2), ("J_EC", "EC", 1.2)):
     x = L.at[t][0]; text(s, x, 116.6, 1); text("G 5V S", x, 122.6, .8); text(s, x, 116.2, 1.2, pn.B_SilkS)
-text("IR", 11.2, 110.6, 1); text("I2C", 21, 118, 1); text("0V-EARTH", 151, 93.3, 1); text("ON", 84, 108.4, .9); text("IR RX", 107, 95.4, .9)
-text("USB THIS END  >", 60, 74.4, 1.1); text("ESP32-S3-DevKitC-1", 44, 77, 1.4); text("ANTENNA", 24.5, 74.5, 1)
+text("0V-EARTH", 151, 93.3, 1); text("ON", 84, 108.4, .9); text("IR RX", 107, 95.4, .9)
+text("USB THIS END  >", 60, 74.4, 1.1); text("ESP32-S3-DevKitC-1", 49, 77, 1.4); text("ANTENNA", 24.5, 74.5, 1)
 text("lower row: use the one that fits", 44, 88.2, 1)
-text("SCREEN  (MSP2807, 14-wire cable)", 50, 99, 1.1); text("VCC", 33.5, 93.6, .8); text("IRQ", 66.5, 93.6, .8)
-text("Strawberry grow controller  rev 2", 50, 102.3, 1.5); text("JLCJLCJLCJLC", 30, 105.5, 1)
-text("Strawberry grow controller  rev 2", 60, 72, 2.2, pn.B_SilkS)
+text("SCREEN (MSP2807): first 14 holes only", 38, 98.9, 1.1); text("VCC", 18, 93.6, .8); text("IRQ", 51, 93.6, .8); line([(52.3, 94.4), (52.3, 97.6)]); text("not used", 62, 98.9, .9)
+text("Strawberry grow controller  rev 3", 50, 102.3, 1.5); text("JLCJLCJLCJLC", 30, 105.5, 1)
+text("Strawberry grow controller  rev 3", 60, 72, 2.2, pn.B_SilkS)
 text("LAMP CUTOUT: normally closed thermostat between OUT and BACK, or a wire link.", 60, 92, 1.3, pn.B_SilkS)
 text("12 V outputs: load between 12V and the named pin. 1.6 A in total for the whole unit.", 60, 95, 1.3, pn.B_SilkS)
 

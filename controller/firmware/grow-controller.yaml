@@ -1,4 +1,4 @@
-# Firmware for the grow controller, revision 2: lights, pump, fans, touch screen and safety stops.
+# Firmware for the grow controller, revision 3: lights, pump, fans, touch screen and safety stops.
 # ESPHome 2026.12 or later. Flash over USB-C the first time WITH THE UNIT UNPLUGGED FROM THE MAINS, then over Wi-Fi.
 # It compiles. It has not been run on a board yet.
 
@@ -61,9 +61,11 @@ i2c:
   sda: GPIO4
   scl: GPIO5
   frequency: 50kHz            # slow, so that a two metre sensor cable works
-tca9555:
+sn74hc595:                    # slow outputs. They stay off until this is set up, and go off whenever the module resets
   - id: io
-    address: 0x20
+    type: spi
+    latch_pin: {number: GPIO46, ignore_strapping_warning: true}
+    oe_pin: GPIO48
 spi:
   clk_pin: GPIO12
   mosi_pin: GPIO11
@@ -106,23 +108,23 @@ fan:
   - {platform: speed, id: fan_mix, name: Stirring fan, output: fan_mix_pwm, restore_mode: RESTORE_DEFAULT_ON}
 
 switch:
-  - {platform: gpio, id: lamp1, name: Lamp group 1, pin: {tca9555: io, number: 0, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
-  - {platform: gpio, id: lamp2, name: Lamp group 2, pin: {tca9555: io, number: 1, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
-  - {platform: gpio, id: lamp3, name: Lamp group 3, pin: {tca9555: io, number: 2, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
-  - {platform: gpio, id: lamp4, name: Lamp group 4, pin: {tca9555: io, number: 3, mode: {output: true}}, restore_mode: ALWAYS_OFF, internal: true}
-  - {platform: gpio, id: humidifier, name: Humidifier socket, pin: {tca9555: io, number: 4, mode: {output: true}}, restore_mode: ALWAYS_OFF}
-  - {platform: gpio, id: spare, name: Spare socket, pin: {tca9555: io, number: 5, mode: {output: true}}, restore_mode: ALWAYS_OFF}
+  - {platform: gpio, id: lamp1, name: Lamp group 1, pin: {sn74hc595: io, number: 0}, restore_mode: ALWAYS_OFF, internal: true}
+  - {platform: gpio, id: lamp2, name: Lamp group 2, pin: {sn74hc595: io, number: 1}, restore_mode: ALWAYS_OFF, internal: true}
+  - {platform: gpio, id: lamp3, name: Lamp group 3, pin: {sn74hc595: io, number: 2}, restore_mode: ALWAYS_OFF, internal: true}
+  - {platform: gpio, id: lamp4, name: Lamp group 4, pin: {sn74hc595: io, number: 3}, restore_mode: ALWAYS_OFF, internal: true}
+  - {platform: gpio, id: humidifier, name: Humidifier socket, pin: {sn74hc595: io, number: 4}, restore_mode: ALWAYS_OFF}
+  - {platform: gpio, id: spare, name: Spare socket, pin: {sn74hc595: io, number: 5}, restore_mode: ALWAYS_OFF}
   # Dosing pumps switch themselves off after 5 seconds, so a lost connection cannot empty a bottle into the tank.
   - platform: gpio
     id: dose1
     name: Dosing pump 1
-    pin: {tca9555: io, number: 6, mode: {output: true}}
+    pin: {sn74hc595: io, number: 6}
     restore_mode: ALWAYS_OFF
     on_turn_on: [{delay: 5s}, {switch.turn_off: dose1}]
   - platform: gpio
     id: dose2
     name: Dosing pump 2
-    pin: {tca9555: io, number: 7, mode: {output: true}}
+    pin: {sn74hc595: io, number: 7}
     restore_mode: ALWAYS_OFF
     on_turn_on: [{delay: 5s}, {switch.turn_off: dose2}]
   - {platform: gpio, id: pump_relay, internal: true, pin: GPIO39, restore_mode: ALWAYS_ON}
@@ -202,7 +204,7 @@ binary_sensor:
     id: tank_low
     name: Tank low
     device_class: problem
-    pin: {tca9555: io, number: 8, mode: {input: true}, inverted: true}
+    pin: {number: GPIO18, inverted: true}
     filters: [{delayed_on_off: 3s}]
     on_state: [{script.execute: apply_pump}]
     on_press: [{script.execute: sound_alarm}]
@@ -210,7 +212,7 @@ binary_sensor:
     id: leak
     name: Water in floor tray
     device_class: moisture
-    pin: {tca9555: io, number: 9, mode: {input: true}, inverted: true}
+    pin: {number: GPIO3, inverted: true, ignore_strapping_warning: true}
     filters: [{delayed_on_off: 1s}]
     on_state: [{script.execute: apply_pump}]
     on_press: [{script.execute: sound_alarm}]
@@ -218,7 +220,7 @@ binary_sensor:
     id: cutout
     name: Lamp cutout open
     device_class: heat
-    pin: {tca9555: io, number: 10, mode: {input: true}, inverted: true}
+    pin: {number: GPIO38, inverted: true}
     filters: [{delayed_on_off: 1s}]
 
 script:
@@ -259,7 +261,6 @@ touchscreen:
   - platform: xpt2046
     id: touch
     cs_pin: GPIO8
-    interrupt_pin: GPIO18
     threshold: 400
     calibration: {x_min: 280, x_max: 3860, y_min: 340, y_max: 3860}
 
