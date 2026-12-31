@@ -39,6 +39,7 @@ with sc.headless() as d:
     cy('Pump', [TANK_X+TANK_W-120, TANK_Y, 4-TANK_BAY], 50, 45, col='#679787')
     cy('Supply hose', [HOSE[0], HOSE[1], 60-TANK_BAY], 16, 120+TANK_BAY, col='#679787')
     bx('Humidifier envelope', [600, 95, -TANK_BAY], [800, 295, 300-TANK_BAY], col='#B9C7C5')
+    bx('Mains box envelope', [120, 90, BAY], [500, 340, BAY+130], col='#B9C7C5')
     bx('Controller envelope', [610, 60, BAY], [810, 210, BAY+70], col='#679787')
     # BROR, simplified from measurements of IKEA's 3D models: angle posts, shelves
     # with a rim and one crossbar in the middle. Hook tips reach about 4 past the post skin.

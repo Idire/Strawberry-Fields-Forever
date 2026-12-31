@@ -20,7 +20,7 @@ Type these into the block at the top of `src/panels.py`, then rerun the two scri
 | `SOCKET_H` | 50 | Lamp holder height | Typical size | Lamp compartment height |
 | `SCREW_PITCH` | 54 | Between the holder's two screw holes | Listing photo | Lamp tray slots, which allow ±8 |
 | `BULB_L` | 107 | LED bulb length | 8 W A60 datasheet | Lamp compartment height |
-| `TANK_W`, `TANK_D`, `TANK_H` | 400, 300, 320 | Outside of the tank | Common 30 L Euro box | Tank lid, chute length |
+| `TANK_W`, `TANK_D`, `TANK_H` | 380, 290, 315 | Outside of the tank, at the rim | Shop listing | Tank lid, chute length |
 
 The owner confirmed that the lamp holders are valid. Their sizes are still estimates.
 
@@ -46,8 +46,9 @@ With 800 mm between shelves the chamber has 748 mm clear, and with 600 mm below 
 - **Lamp compartment:** 20 positions on a tray that slides out of the front once the fascia and tray are released. A 120 mm fan on the left pulls room air across the lamps from the matching hole on the right.
 - **Door:** one folded leaf. Use lift-off hinges on the left, magnetic catches on the right, and foam seal (3 mm on the side frames, 6 mm on the front window rail). Its long bottom fold drips into the floor tray. Plug the small corner notches with foam.
 - **Return:** both planter tails (X 40, Y 279 and 321) empty into the printed chute. Water then falls about 37 cm to a 200 mm deep reservoir. The chute stops above the tank rim, so the tank slides out forward once the hose is disconnected.
-- **Tank:** opaque 400 × 300 × 320 mm Euro box, about 23 L in use with about 13 L spare for water draining back. The lid has a 60 mm filling hole and three 16 mm probe holes.
-- **Controller:** on the shelf above, front right, dry and above all water. The board is 100 × 100 mm and about 32 mm deep. Beside it go a 12 V 5 A supply and a separate closed mains box for the lamp and humidifier relays. Cables run down the back.
+- **Tank:** [BAMBOX 24 L black polypropylene box](https://www.leroymerlin.es/productos/caja-de-almacenaje-con-tapa-bambox-material-reciclado-alta-resistencia-negro-31-5x29x38-cm-24l-82157007.html) from Leroy Merlin, €12.99 when checked. The listing swaps width and height in one place, so measure it. Filled 200 mm deep it holds roughly 14 L, with about 9 L spare for water draining back. It is a storage box, not sold for food or liquids: fill it and leave it a day before use. The milled lid replaces its own lid and has a 60 mm filling hole, a 40 mm hole for the pump plug and return hose, and three 16 mm probe holes.
+- **Controller:** on the shelf above, front right, dry and above all water. The board is 100 × 100 mm and about 32 mm deep, with a 12 V 5 A supply beside it.
+- **Mains box:** closed, on the same shelf at the left, with 380 × 250 × 130 mm reserved. It holds the 30 mA residual-current device, the 6 A lamp breaker, six relays (four lamp groups, pump, humidifier) and the pump socket. Cables run down the back with drip loops. The run from the pump is about 2 m, so measure the pump cable. Extend it only from the dry side, never under water.
 
 | Side opening | Position (Y, Z) | Use |
 |---|---|---|
@@ -83,14 +84,15 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 
 ## Water
 
-- Pump: the 230 V JN-500 already bought (600 L/h, 1.25 m rated), with a valve and a branch that returns the surplus to the tank. See [the controller guide](../controller/README.md#which-pump). The planter wants 1.0 L/min (1.2 maximum) at 0.6 to 0.8 m of lift.
+- Pump: the owner's choice is a JN-500, 10 W, EU plug, listed at 600 L/h and 1.25 m maximum head. At 0.6 to 0.8 m of lift, a straight line between those two figures gives about 3 to 5 L/min. If the real head is only 1.0 m, it gives 1.5 to 3.5 L/min. The planter wants 1.0 L/min, 1.2 at most, so the pump is strong enough and must be turned down.
+- Setting the flow: fit a tee in the supply hose just above the tank lid, with a tap on its side branch. The branch goes back into the tank through the 40 mm hole, beside the pump cable, and adds some extra stirring. Fit a second tap on the hose to the planter. With that hose end over a jug at planter height, adjust the taps until 1 litre takes 60 seconds, never less than 50. Check again when the tank is low, and after cleaning. A relay can only switch this pump on and off, see [the controller guide](../controller/README.md#which-pump).
 - The drop is estimated to remove about 20% of the oxygen shortfall on each pass, or about half per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
 
 ## Electrical safety
 
 This is a metal box next to water. Have a qualified electrician check the mains side before it is powered.
 
-1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber or the planter. The one exception to low voltage near the water is the 230 V pump in the tank, so **unplug it before putting a hand in the water**.
+1. Feed everything through a 30 mA RCD. Only 12 V goes into the chamber and the planter. The pump is the one mains part in the water: use it only with this RCD, a drip loop in its cable, and its cable and plug undamaged. Unplug it before putting a hand in the tank.
 2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Joints must fit in the 40 mm above the lamp tray. The holders' backs are open in the listing's style of base, so put a 1 mm insulating disc between each holder and the metal tray, grommet the cable hole, and keep the screw tips clear of the wiring. Do not use a holder that has no voltage marking.
 3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
 4. Unplug before removing the fascia.

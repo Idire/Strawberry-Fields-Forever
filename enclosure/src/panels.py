@@ -16,7 +16,7 @@ M = dict(
     SOCKET_H=50,       # E27 holder total height
     SCREW_PITCH=54,    # between its two screw holes, slots allow +/- 8
     BULB_L=107,        # E27 A60 LED bulb, overall
-    TANK_W=400, TANK_D=300, TANK_H=320,  # outside, 30 L Euro box
+    TANK_W=380, TANK_D=290, TANK_H=315,  # outside, BAMBOX 24 L from its listing
 )
 CONFIRMED = False      # set True once every value above is measured: removes the DO NOT CUT marks
 # try other values without editing: BROR_SET="POST=45,TANK_H=220" python ...
@@ -158,8 +158,8 @@ def build():
     lx, lw, ld, ly, px = TANK_X-6, TANK_W+12, TANK_D+12, TANK_Y+TANK_D/2+6, TANK_W-66
     add('Tank lid', (lx, ly, zl), 'x', '-y', '-z', lw, ld,
         [('u0', 20, 0, ld), ('u1', 20, 0, ld), ('v0', 20, 3.5, lw-3.5), ('v1', 20, 3.5, lw-3.5)],
-        holes=[(HOSE[0]-lx, ly-HOSE[1], 25), (px, 60, 60)]+[(px, ld/2+a, 16) for a in (0, 35, 70)],
-        slots=[(cx-lx, ly-cy, 50, cs+50)], note='Sits over the tank rim with 3 mm spare each side.', color='#679787')
+        holes=[(HOSE[0]-lx, ly-HOSE[1], 25), (HOSE[0]-lx+60, ly-HOSE[1], 40), (px, 60, 60)]+[(px, ld/2+a, 16) for a in (0, 35, 70)],
+        slots=[(cx-lx, ly-cy, 50, cs+50)], note='Sits over the tank rim with 3 mm spare each side. The 40 mm hole passes the pump plug and return hose.', color='#679787')
     # fit rules: fail loudly instead of drawing a box that cannot be built
     for ok, why in (
         (LAMPS_Y[1]-LAMPS_Y[0] >= SOCKET_D+2 and LAMP_DX >= SOCKET_D+2, 'lamp holders touch each other'),
