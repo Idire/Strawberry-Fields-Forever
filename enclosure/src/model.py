@@ -25,27 +25,28 @@ with sc.headless() as d:
             bx(p.name, *p.bbox(x-w/2, x+w/2, y-(l-w)/2, y+(l-w)/2, -1, T+1), op='cut')
             for e in (-1, 1): cy(p.name, p.world(x, y+e*(l-w)/2, -1), w, T+2, p.n, op='cut')
     # window, two sheets
-    bx('Window left', [11.5, 13, 590], [419.5, 377, 593], col=CLEAR); bx('Window right', [420.5, 13, 590], [828.5, 377, 593], col=CLEAR)
+    bx('Window left', [11.5, 13, Z_WIN], [419.5, 377, Z_WIN+3], col=CLEAR); bx('Window right', [420.5, 13, Z_WIN], [828.5, 377, Z_WIN+3], col=CLEAR)
     # printed chute: flange on the tray, oval tube through the shelf
     x, y, c = CHUTE
     def oval(n, w, z, h, op=None, col=None):
         bx(n, [x-w/2, y-c/2, z], [x+w/2, y+c/2, z+h], op, col)
         for e in (-1, 1): cy(n, [x, y+e*c/2, z], w, h, op='join' if op != 'cut' else 'cut')
-    oval('Drain chute', 54, 3, 2.4, col='#D67B54'); oval('Drain chute', 42.8, -122, 126, op='join'); oval('Drain chute', 38, -123, 130, op='cut')
+    oval('Drain chute', 54, 3, 2.4, col='#D67B54'); zc = -TANK_BAY+TANK_H+8  # ends above the tank rim, so the tank slides out
+    oval('Drain chute', 42.8, zc, 4-zc, op='join'); oval('Drain chute', 38, zc-1, 8-zc, op='cut')
     # tank, simplified
-    bx('Tank 30 L', [4, 45, -450], [404, 345, -130], col=TANK); bx('Tank 30 L', [8, 49, -446], [400, 341, -129], op='cut')
-    cy('Pump', [300, 200, -446], 50, 45, col='#679787')
-    cy('Supply hose', [HOSE[0], HOSE[1], -300], 16, 480, col='#679787')
-    bx('Humidifier envelope', [600, 95, -450], [800, 295, -150], col='#B9C7C5')
-    bx('Controller envelope', [610, 60, 850], [810, 210, 920], col='#679787')
+    bx('Tank 30 L', [4, 45, -TANK_BAY], [404, 345, TANK_H-TANK_BAY], col=TANK); bx('Tank 30 L', [8, 49, 4-TANK_BAY], [400, 341, TANK_H-TANK_BAY+1], op='cut')
+    cy('Pump', [300, 200, 4-TANK_BAY], 50, 45, col='#679787')
+    cy('Supply hose', [HOSE[0], HOSE[1], -450], 16, 630, col='#679787')
+    bx('Humidifier envelope', [600, 95, -TANK_BAY], [800, 295, 300-TANK_BAY], col='#B9C7C5')
+    bx('Controller envelope', [610, 60, BAY], [810, 210, BAY+70], col='#679787')
     # BROR, simplified and assumed: 40 x 40 x 2 angle posts, 50 deep shelves
     for i, (px, sx) in enumerate(((-5, 1), (845, -1))):
         for j, (py, sy) in enumerate(((-5, 1), (395, -1))):
             n = f'Post {i*2+j+1}'
             lo = lambda a, b, s: [min(a, a+s*b), max(a, a+s*b)]
-            X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -600], [X[1], Y[1], 1300], col=STEEL)
-            X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -600], [X[1], Y[1], 1300], op='join')
-    for n, z in (('Shelf tank', -450), ('Shelf chamber', 0), ('Shelf above', 850)):
+            X, Y = lo(px, POST, sx), lo(py, 2, sy); bx(n, [X[0], Y[0], -660], [X[1], Y[1], 1240], col=STEEL)
+            X, Y = lo(px, 2, sx), lo(py, POST, sy); bx(n, [X[0], Y[0], -660], [X[1], Y[1], 1240], op='join')
+    for n, z in (('Shelf tank', -TANK_BAY), ('Shelf chamber', 0), ('Shelf above', BAY)):
         bx(n, [0, 0, z-50], [840, 390, z], col='#4A4A4A'); bx(n, [1.5, 1.5, z-51], [838.5, 388.5, z-1.5], op='cut')
     bx('Shelf chamber', [x-22, y-c/2, -5], [x+22, y+c/2, 5], op='cut')
     for e in (-1, 1): cy('Shelf chamber', [x, y+e*c/2, -5], 44, 10, op='cut')
@@ -77,6 +78,6 @@ with sc.headless() as d:
     C.file.export(path=str(out/'Drain-chute.stl'), format='stl', bodies=['Drain chute'])
     cam = lambda y, p, D, t: dict(fov=0, yaw=y, pitch=p, distance=D, target=t)
     kw = dict(width=1300, height=1300, grid=False, axes=False)
-    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 1750, [420, 195, 230]), **kw)
+    d.screenshot(path=str(out/'closed.png'), camera=cam(.45, .3, 1900, [420, 195, 120]), **kw)
     C.browser.visibility(visible=False, items=['Door', 'Lamp fascia', 'Tank lid', 'Post 1', 'Post 3'])
-    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 1750, [420, 195, 230]), **kw)
+    d.screenshot(path=str(out/'open.png'), camera=cam(.3, .22, 1900, [420, 195, 120]), **kw)

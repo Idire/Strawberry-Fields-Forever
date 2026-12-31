@@ -10,33 +10,34 @@ A chamber of 3 mm aluminium sandwich panel on one shelf of an IKEA BROR (85 × 4
 
 | What | Assumed | Why it matters |
 |---|---|---|
-| Clear height between the two shelves | at least 800 mm | The box is 791 mm high. |
+| Clear height between the chamber shelf and the one above | about 750 mm | The box is 735 mm high. |
+| Hook heads and side beams inside the posts | clear by 6 mm | The box passes close to the posts, and the chute hole must miss the side beam and folding crossbars under the shelf. |
 | Visible width of a front post | 40 mm, at most 48 | The 744 mm door sits between the posts. |
 | Flat shelf top | 840 × 390 mm | The box footprint is 832 × 384. |
-| Clear height above the tank shelf | 400 mm | Tank is 320 high, plus the chute. |
+| Clear height above the tank shelf | about 550 mm | Sets the chute length. |
 | Lamp socket: base type, voltage, bore, fixing, height | **unknown** | Sets the 20 holes in the lamp tray, and all the lamp wiring. |
 | Tank outside size | 400 × 300 × 320 mm | Sets the tank lid. |
 
-IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. The post's shape, hole spacing and inside clearances are not published. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
+IKEA lists the shelf as 84 × 39 cm, 5 cm thick, 95 kg maximum, and the post as 4 cm deep. Its assembly drawings show angle posts with fixed hooks. Scaled from IKEA's product photo, the hooks are about 200 mm apart. That gives 750 mm clear with the shelves 800 apart, and 550 mm with them 600 apart. Both are estimates. With four shelves, use hook rows 1 (tank), 4 (chamber), 8 (above the chamber) and 10 (top), counted from the floor. IKEA asks for at least four shelves in a 190 cm section, and wall anchoring.
 
 ## Layout
 
 - **Floor tray** (30 mm lips) is the lowest and outermost part. Walls stand inside it, so condensation and spills run into the tray and down the oval drain chute to the tank. If the planter drain blocks, its water follows the same route.
-- **Chamber:** 819 × 368 mm inside. There is about 400 mm between the top of the planter and the window.
+- **Chamber:** 819 × 368 mm inside. There is about 345 mm between the top of the planter and the window.
 - **Clear window** (3 mm acrylic, two sheets of 408 × 364) separates the damp chamber from the lamps.
 - **Lamp compartment:** 20 positions on a tray that slides out of the front once the fascia and tray are released. A 120 mm fan on the left pulls room air across the lamps from the matching hole on the right.
 - **Door:** one folded leaf. Use lift-off hinges on the left, magnetic catches on the right, and foam seal (3 mm on the side frames, 6 mm on the front window rail). Its long bottom fold drips into the floor tray. Plug the small corner notches with foam.
-- **Return:** both planter tails (X 40, Y 279 and 321) empty into the printed chute. Water then falls about 22 cm to a 200 mm deep reservoir. The chute stops above the tank rim, so the tank slides out forward once the hose is disconnected.
+- **Return:** both planter tails (X 40, Y 279 and 321) empty into the printed chute. Water then falls about 37 cm to a 200 mm deep reservoir. The chute stops above the tank rim, so the tank slides out forward once the hose is disconnected.
 - **Tank:** opaque 400 × 300 × 320 mm Euro box, about 23 L in use with about 13 L spare for water draining back. The lid has a 60 mm filling hole and three 16 mm probe holes.
-- **Controller:** on the shelf above, front right, dry and above all water. Cables run down the back.
+- **Controller:** on the shelf above, front right, dry and above all water. The board is 100 × 100 mm and about 32 mm deep. Beside it go a 12 V 5 A supply and a separate closed mains box for the lamp and humidifier relays. Cables run down the back.
 
 | Side opening | Position (Y, Z) | Use |
 |---|---|---|
-| Ø114, both sides | 195, 668 | Lamp compartment air |
-| Ø152, right | 195, 475 | Cold air in, covered until fitted |
+| Ø114, both sides | 195, 612 | Lamp compartment air |
+| Ø152, right | 195, 419 | Cold air in, covered until fitted |
 | Ø152, left | 195, 275 | Air back to the air conditioner, covered until fitted |
 | Ø50, right | 95, 260 | Humidifier mist, humidifier stands on the tank shelf |
-| Ø38, left and right | 195, 500 and 290, 260 | Fresh air fan and filtered inlet |
+| Ø38, left and right | 195, 444 and 290, 260 | Fresh air fan and filtered inlet |
 
 ## Lamps
 
@@ -55,15 +56,15 @@ In a [study of 'Albion'](https://pmc.ncbi.nlm.nih.gov/articles/PMC9965992/), 16 
 ## Heat and air
 
 - The lamp fan needs about 45 m³/h to carry 120 W at an 8 °C rise.
-- The panel barely insulates (U about 5.6 W/m²K). The chamber loses or gains about 9.5 W per °C. With three groups on, expect it to run very roughly 4 °C above the room.
-- Holding 21 °C in a 30 °C room needs about 130 W of cooling. A portable unit gives about 2000 W, some fifteen times more. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
+- The panel barely insulates (U about 5.6 W/m²K). The chamber loses or gains about 8.7 W per °C. With three groups on, expect it to run very roughly 4 to 5 °C above the room.
+- Holding 21 °C in a 30 °C room needs about 120 W of cooling. A portable unit gives about 2000 W, more than fifteen times that. Do not connect its full airflow. Take a share of its cold air through a small fan or damper, and leave its own thermostat running it. Try the chamber without it first.
 - Foam sheet (10 mm closed cell) on the outside of the walls is the cheapest improvement if cooling or winter condensation becomes a problem.
 - Plants in a sealed chamber use up the CO2 quickly. The 40 mm fan should give about 5 m³/h whenever the lamps are on.
 
 ## Water
 
-- Pump: 12 V submersible, about 240 L/h and 3 m rated. The planter wants 1.0 L/min (1.2 maximum) at 0.45 to 0.6 m of lift.
-- The drop is estimated to remove about 13% of the oxygen shortfall on each pass, or about a third per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
+- Pump: 12 V submersible, about 240 L/h and 3 m rated. The planter wants 1.0 L/min (1.2 maximum) at 0.6 to 0.8 m of lift.
+- The drop is estimated to remove about 20% of the oxygen shortfall on each pass, or about half per hour at 1 L/min. That comes from a weir formula, not a test. Measure dissolved oxygen, and keep an air stone as a fallback.
 
 ## Electrical safety
 
@@ -73,16 +74,16 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 2. Mains lamp wiring stays above the window, in insulated enclosures with strain relief and at least IP20 covers. Terminals must fit in the 40 mm above the lamp tray.
 3. Earth every metal panel and the BROR frame. The panel's two skins are insulated from each other by the plastic core, so each earth bolt needs toothed washers biting into both. Do not rely on rivets, hinges or painted joints. Use flexible earth leads to the door and lamp tray, and test continuity.
 4. Unplug before removing the fascia.
-5. Fit a one-shot or manual-reset thermal cutout in the lamp compartment, independent of the controller. The bulbs checked are rated to 40 °C ambient.
+5. Fit two thermal cutouts in the lamp compartment: a normally closed one in the controller's 12 V lamp relay loop, and a one-shot or manual-reset one in the mains feed. The bulbs checked are rated to 40 °C ambient.
 6. Ordinary sandwich panel has a combustible polyethylene core. Ask for a fire-retardant (FR) core.
 7. Cables entering from below or behind need a drip loop. Rubber grommet every hole.
 
 ## Cutting and folding
 
-- [Panels.pdf](Panels.pdf) shows every part. [dxf](dxf) has one file per part and two nested layouts: one 3050 × 1500 sheet, or two 2440 × 1220 sheets. 18 panels, 3.4 m², about 13 kg.
+- [Panels.pdf](Panels.pdf) shows every part. [dxf](dxf) has one file per part and two nested layouts: one 3050 × 1500 sheet, or two 2440 × 1220 sheets. 18 panels, 3.3 m², about 12.5 kg.
 - Layers: `CUT` outline, `HOLES`, `V_GROOVE_90` groove centre lines, `TEXT` not cut. All parts are drawn from the groove face, which becomes the inside.
 - V-groove: 90° cutter with a flat tip of about 2 mm, leaving the outer skin plus about 0.3 mm of core. All folds are 90°.
-- Fold lines sit at the outside size. **Fold a 100 mm test strip first** and tell me the measured outside size, because the exact allowance depends on the cutter and panel.
+- Fold lines sit at the outside size. **Fold a 100 mm test strip first** and compare its outside size with the drawing, because the exact allowance depends on the cutter and panel.
 - **Do not cut the lamp tray** until the socket is measured. Remove it from the nested file. Its 6 mm holes are only pilots.
 - Rivet holes (4.2 mm) are in one part of each pair. Drill through into the other at assembly, then seal.
 - Shelf: use `dxf/shelf-drilling-template.dxf`. Drill two 44 mm holes 42 mm apart, saw out the points between them, and drill one 25 mm hole. Paint and edge-trim the cuts.
@@ -102,13 +103,13 @@ This is a metal box next to water. Have a qualified electrician check the mains 
 
 ```sh
 python enclosure/src/flats.py enclosure
-python enclosure/src/model.py enclosure v4/Strawberry-v4.step 18
+python enclosure/src/model.py enclosure v5/Strawberry-v5.step 22
 ```
 
-The planter STEP is an input. The last number lifts it so its saddles stand on the floor tray: 18 for v4, 22 for v5. The pictures show v5.
+The planter STEP is an input. The last number lifts it so its saddles stand on the floor tray: 22 for v5, 18 for v4. The pictures show v5.
 
 - **v5** (`v5/Strawberry-v5.step`, commit 09d654a): no collisions, every pair checked, all solids closed.
-- **v4:** one collision, Saddle 1 with the chute flange. Use v5.
+- **v4** does not fit: its Saddle 1 hits the chute flange.
 - Each panel's solid volume matches its flat pattern.
 
 Fold strength, sealing, airflow, light level and temperatures have not been tested.
