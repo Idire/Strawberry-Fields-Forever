@@ -15,11 +15,16 @@ packages:
 esphome:
   name: grow-controller
   friendly_name: Strawberries
+  includes: [hand_readings.h]
   on_boot:
-    priority: -100
-    then:
-      - script.execute: apply_lights
-      - script.execute: apply_pump
+    - priority: 500           # before Wi-Fi and the web page start
+      then:
+        - lambda: "hand::start();"
+    - priority: -100
+      then:
+        - script.execute: apply_lights
+        - script.execute: apply_pump
+        - script.execute: show_reading
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -41,6 +46,8 @@ wifi:
 captive_portal:
 web_server:
   version: 3
+  sorting_groups:
+    - {id: by_hand, name: "Measured by hand (all readings are at /readings)", sorting_weight: 10}
 
 time:
   - platform: sntp
@@ -183,6 +190,56 @@ number:
     optimistic: true
     restore_value: true
 
+  # Salinity and pH measured by hand. 0 means not measured.
+  - platform: template
+    id: hand_ec
+    name: Measured EC
+    min_value: 0
+    max_value: 20
+    step: 0.01
+    mode: box
+    initial_value: 0
+    unit_of_measurement: mS/cm
+    optimistic: true
+    web_server: {sorting_group_id: by_hand, sorting_weight: 1}
+  - platform: template
+    id: hand_ph
+    name: Measured pH
+    min_value: 0
+    max_value: 14
+    step: 0.01
+    mode: box
+    initial_value: 0
+    unit_of_measurement: pH
+    optimistic: true
+    web_server: {sorting_group_id: by_hand, sorting_weight: 2}
+
+button:
+  - platform: template
+    name: Save reading
+    web_server: {sorting_group_id: by_hand, sorting_weight: 3}
+    on_press:
+      - lambda: |-
+          auto now = id(clock_time).now();
+          if (!now.is_valid()) { id(hand_last).publish_state("Not saved: the clock is not set yet, needs internet"); return; }
+          if (!(id(hand_ec).state > 0) && !(id(hand_ph).state > 0)) { id(hand_last).publish_state("Not saved: type a value first"); return; }
+          hand::log.add(now.timestamp, id(hand_ec).state, id(hand_ph).state);
+          if (!hand::keep()) { hand::log.remove_last(); id(hand_last).publish_state("Not saved: memory error, try again"); return; }
+          id(hand_ec).publish_state(0); id(hand_ph).publish_state(0);   // empty again, so old values are not saved twice
+          id(show_reading).execute();
+  - platform: template
+    name: Delete last reading
+    web_server: {sorting_group_id: by_hand, sorting_weight: 5}
+    on_press:
+      - lambda: "hand::log.remove_last(); hand::keep();"
+      - script.execute: show_reading
+
+text_sensor:
+  - platform: template
+    id: hand_last
+    name: Last reading
+    web_server: {sorting_group_id: by_hand, sorting_weight: 4}
+
 sensor:
   # The probe at the top of the chamber, beside the lamps. With one probe this finds it by itself. With two, add its "address:" (the log lists them).
   - platform: dallas_temp
@@ -250,6 +307,9 @@ script:
           int since = (now.hour - (int) id(day_start).state + 24) % 24;
           int want = since < (int) id(day_length).state ? (int) id(day_groups).state : 0;
           if (want != id(last_wanted)) { id(last_wanted) = want; id(groups_on) = want; id(apply_lights).execute(); }
+  - id: show_reading
+    then:
+      - lambda: 'id(hand_last).publish_state(hand::last_line(hand::log, "%d/%m/%Y %H:%M"));'
   - id: sound_alarm
     mode: single
     then:
@@ -289,6 +349,9 @@ interval:
             t += id(readings);
             return t;
       - lvgl.label.update:
+          id: t_hand
+          text: !lambda 'return hand::log.count ? hand::last_line(hand::log, "%d/%m") : std::string();'
+      - lvgl.label.update:
           id: t_lights
           text: !lambda |-
             char b[24]; if (id(cutout).state) return std::string("Cutout open");
@@ -316,6 +379,7 @@ lvgl:
       widgets:
         - label: {id: t_info, align: TOP_LEFT, x: 8, y: 8, text: "", text_font: montserrat_16}
         - label: {id: t_clock, align: TOP_RIGHT, x: -8, y: 8, text: "--:--", text_font: montserrat_16}
+        - label: {id: t_hand, align: TOP_MID, y: 99, text: "", text_font: montserrat_14}
         - label: {id: t_lights, align: TOP_MID, y: 48, text: "", text_font: montserrat_28}
         - button:
             {align: TOP_LEFT, x: 8, y: 36, width: 64, height: 60, widgets: [{label: {align: CENTER, text: "-"}}],
