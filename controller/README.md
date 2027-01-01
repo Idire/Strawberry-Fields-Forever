@@ -197,13 +197,23 @@ The screen shows the time, temperatures and state. − and + add or remove one l
 - With the SHT30 probe, one lamp group turns off above 30 °C and returns 2 °C lower. You can change the limit.
 - With the same probe, the humidifier runs only while the lamps are on, because condensation on the sockets is most likely in the dark.
 
+### Salinity and pH measured by hand
+
+On the controller's web page, `http://grow-controller.local`, fill in **Measured EC**, **Measured pH** or both, and press **Save reading**. The controller adds the date and time. The last reading also shows on the screen.
+
+- All readings are at `http://grow-controller.local/readings`, with a download for a spreadsheet.
+- It keeps the last 200, through power cuts and updates. Download them now and then, because a broken or fully erased module loses them.
+- **Delete last reading** removes a typing mistake.
+- EC is in mS/cm. If your meter shows µS/cm, divide by 1000.
+- It needs the right time, which comes from the internet after each start. Until then it refuses to save and says so.
+
 ## What was checked
 
 - KiCad electrical rules: no errors or warnings.
 - KiCad board rules: no errors, no open connections, and board and schematic agree. Of the 25 warnings, 24 are printed outlines that reach past the board edge and one is a harmless 0.1 mm track end.
 - The 8 mm mains rule: raising it to 12 mm produced errors, so the rule is active.
 - Every footprint was fitted to JLCPCB's own. The largest pad difference is 0.3 mm.
-- The firmware compiles with ESPHome 2026.12.3, both as supplied and with every sensor file enabled. It fills about 31% of its space.
+- The firmware compiles with ESPHome 2026.12.3, both as supplied and with every sensor file enabled. It fills about 31% of its space. The log of hand readings passed a test on a computer.
 - **Not checked:** anything on real hardware, heat inside the box, radio range, electrical noise and insulation strength. It has no CE assessment. It is a one-off for your own use.
 
 To change the design, edit `src/parts.py` and `src/layout.py`, then run `build.sh`. The schematic pages are laid out in `src/make_schematic.py`, which stops if a wire does not match `parts.py`.
